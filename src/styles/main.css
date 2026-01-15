@@ -72,7 +72,17 @@ body {
 .pwd-windows-layer {
   position: absolute;
   inset: 0;
-  pointer-events: none; /* windows enable pointer events on themselves */
+  pointer-events: none;  /* allows clicking icons through empty space */
+  z-index: 10;           /* windows above icons */
+}
+
+.pwd-icon-grid {
+  position: relative;
+  z-index: 1;            /* icons below windows */
+}
+
+.pwd-window__titlebar {
+  touch-action: none;    /* IMPORTANT: stop browser from hijacking pointer drag */
 }
 
 /* Generic window */
@@ -166,3 +176,48 @@ body {
   cursor: pointer;
 }
 .pwd-button:hover { background: rgba(255,255,255,0.14); }
+
+
+/* Resizable handles */
+.pwd-window {
+  min-width: 280px;
+  min-height: 200px;
+}
+
+.pwd-resize-handle {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* Corners */
+.pwd-resize-handle.nw,
+.pwd-resize-handle.ne,
+.pwd-resize-handle.sw,
+.pwd-resize-handle.se {
+  width: 12px;
+  height: 12px;
+}
+
+.pwd-resize-handle.nw { top: -4px; left: -4px; cursor: nwse-resize; }
+.pwd-resize-handle.ne { top: -4px; right: -4px; cursor: nesw-resize; }
+.pwd-resize-handle.sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+.pwd-resize-handle.se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+
+/* Edges */
+.pwd-resize-handle.n,
+.pwd-resize-handle.s {
+  left: 10px;
+  right: 10px;
+  height: 8px;
+}
+.pwd-resize-handle.e,
+.pwd-resize-handle.w {
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+}
+
+.pwd-resize-handle.n { top: -4px; cursor: ns-resize; }
+.pwd-resize-handle.s { bottom: -4px; cursor: ns-resize; }
+.pwd-resize-handle.e { right: -4px; cursor: ew-resize; }
+.pwd-resize-handle.w { left: -4px; cursor: ew-resize; }
