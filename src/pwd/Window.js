@@ -1,7 +1,7 @@
 import { el } from '../utils/dom.js'
 
 /**
- * A draggable desktop window.
+ * A draggable + resizable desktop window.
  */
 export class Window {
   /**
@@ -23,6 +23,8 @@ export class Window {
 
     this.pos = { x: 120, y: 90 }
     this.size = { w: 420, h: 320 }
+    this.minSize = { w: 280, h: 200 }
+
     this.zIndex = 1
     this.focused = false
 
@@ -37,6 +39,18 @@ export class Window {
       startY: 0,
       originX: 0,
       originY: 0,
+      pointerId: null
+    }
+
+    this.resize = {
+      active: false,
+      dir: '',
+      startX: 0,
+      startY: 0,
+      originX: 0,
+      originY: 0,
+      originW: 0,
+      originH: 0,
       pointerId: null
     }
   }
@@ -73,24 +87,23 @@ export class Window {
    * @returns {HTMLElement}
    */
   render() {
-  const closeBtn = el('button', {
-    class: 'pwd-window__btn',
-    type: 'button',
-    title: 'Close window',
+    const closeBtn = el('button', {
+      class: 'pwd-window__btn',
+      type: 'button',
+      title: 'Close window',
 
-  // IMPORTANT: stop drag from starting when pressing the close button
-    onPointerdown: (e) => {
-      e.preventDefault()
-      e.stopPropagation()
-    },
+      // Stop drag/resize from starting when pressing the close button
+      onPointerdown: (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      },
 
-    onClick: (e) => {
-      e.preventDefault()
-      e.stopPropagation()
-      this.onRequestClose(this.id)
-    }
-  }, '✕')
-
+      onClick: (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        this.onRequestClose(this.id)
+      }
+    }, '✕')
 
     const titlebar = el('div', {
       class: 'pwd-window__titlebar',
@@ -114,28 +127,40 @@ export class Window {
     this.root = root
     this.titlebar = titlebar
 
-    root.style.width = `${this.size.w}px`
-    root.style.height = `${this.size.h}px`
+    // Add resize handles (8 directions)
+    for (const dir of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
+      root.append(this.#createResizeHandle(dir))
+    }
+
     root.style.zIndex = String(this.zIndex)
     this.#applyStyle()
 
     return root
   }
 
+  #createResizeHandle(dir) {
+    return el('div', {
+      class: `pwd-resize-handle ${dir}`,
+      onPointerdown: (e) => this.#onResizePointerDown(e, dir),
+      onMousedown: (e) => e.preventDefault()
+    })
+  }
+
   #applyStyle() {
     if (!this.root) return
     this.root.style.left = `${this.pos.x}px`
     this.root.style.top = `${this.pos.y}px`
+    this.root.style.width = `${this.size.w}px`
+    this.root.style.height = `${this.size.h}px`
   }
 
   /**
-   * Clamp window inside desktop bounds.
+   * Clamp window inside desktop bounds (used for dragging).
    * @param {number} x
    * @param {number} y
    * @returns {{x:number,y:number}}
    */
   #clampToDesktop(x, y) {
-  // Use clientWidth/clientHeight instead of getBoundingClientRect() for stability
     const deskW = this.desktopEl.clientWidth
     const deskH = this.desktopEl.clientHeight
 
@@ -153,15 +178,12 @@ export class Window {
     }
   }
 
-
   /**
+   * Start dragging from titlebar.
    * @param {PointerEvent} e
    */
   #onPointerDown(e) {
-  // Only start drag on primary button
     if (e.button !== 0) return
-
-  // IMPORTANT: prevent text selection / drag-image behavior
     e.preventDefault()
 
     this.onRequestFocus(this.id)
@@ -173,12 +195,9 @@ export class Window {
     this.drag.originY = this.pos.y
     this.drag.pointerId = e.pointerId
 
-    // Capture pointer on the WINDOW ROOT (more reliable than titlebar)
     try {
-        this.root?.setPointerCapture(e.pointerId)
-    } catch {
-        // ignore if capture fails in some cases
-    }
+      this.root?.setPointerCapture(e.pointerId)
+    } catch {}
 
     const move = (ev) => this.#onPointerMove(ev)
     const up = (ev) => this.#onPointerUp(ev, move, up)
@@ -187,8 +206,8 @@ export class Window {
     window.addEventListener('pointerup', up, { once: true })
   }
 
-
   /**
+   * Drag move.
    * @param {PointerEvent} e
    */
   #onPointerMove(e) {
@@ -203,12 +222,123 @@ export class Window {
   }
 
   /**
+   * Drag end.
    * @param {PointerEvent} e
    * @param {(e: PointerEvent) => void} moveHandler
    * @param {(e: PointerEvent) => void} upHandler
    */
   #onPointerUp(e, moveHandler, upHandler) {
     this.drag.active = false
+    window.removeEventListener('pointermove', moveHandler)
+    window.removeEventListener('pointerup', upHandler)
+  }
+
+  /**
+   * Start resizing.
+   * @param {PointerEvent} e
+   * @param {string} dir
+   */
+  #onResizePointerDown(e, dir) {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+
+    this.onRequestFocus(this.id)
+
+    this.resize.active = true
+    this.resize.dir = dir
+    this.resize.startX = e.clientX
+    this.resize.startY = e.clientY
+    this.resize.originX = this.pos.x
+    this.resize.originY = this.pos.y
+    this.resize.originW = this.size.w
+    this.resize.originH = this.size.h
+    this.resize.pointerId = e.pointerId
+
+    try {
+      this.root?.setPointerCapture(e.pointerId)
+    } catch {}
+
+    const move = (ev) => this.#onResizePointerMove(ev)
+    const up = (ev) => this.#onResizePointerUp(ev, move, up)
+
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up, { once: true })
+  }
+
+  /**
+   * Resize move.
+   * @param {PointerEvent} e
+   */
+  #onResizePointerMove(e) {
+    if (!this.resize.active) return
+    if (this.resize.pointerId !== e.pointerId) return
+
+    const dx = e.clientX - this.resize.startX
+    const dy = e.clientY - this.resize.startY
+
+    let x = this.resize.originX
+    let y = this.resize.originY
+    let w = this.resize.originW
+    let h = this.resize.originH
+
+    const dir = this.resize.dir
+
+    // Horizontal
+    if (dir.includes('e')) w = this.resize.originW + dx
+    if (dir.includes('w')) {
+      w = this.resize.originW - dx
+      x = this.resize.originX + dx
+    }
+
+    // Vertical
+    if (dir.includes('s')) h = this.resize.originH + dy
+    if (dir.includes('n')) {
+      h = this.resize.originH - dy
+      y = this.resize.originY + dy
+    }
+
+    // Minimum size
+    const minW = this.minSize.w
+    const minH = this.minSize.h
+
+    if (w < minW) {
+      if (dir.includes('w')) x -= (minW - w)
+      w = minW
+    }
+    if (h < minH) {
+      if (dir.includes('n')) y -= (minH - h)
+      h = minH
+    }
+
+    // Desktop bounds
+    const deskW = this.desktopEl.clientWidth
+    const deskH = this.desktopEl.clientHeight
+
+    // Clamp position
+    x = Math.min(Math.max(0, x), Math.max(0, deskW - w))
+    y = Math.min(Math.max(0, y), Math.max(0, deskH - h))
+
+    // Clamp size so it doesn't overflow desktop
+    w = Math.min(w, deskW - x)
+    h = Math.min(h, deskH - y)
+
+    this.pos.x = Math.floor(x)
+    this.pos.y = Math.floor(y)
+    this.size.w = Math.floor(w)
+    this.size.h = Math.floor(h)
+
+    this.#applyStyle()
+  }
+
+  /**
+   * Resize end.
+   * @param {PointerEvent} e
+   * @param {(e: PointerEvent) => void} moveHandler
+   * @param {(e: PointerEvent) => void} upHandler
+   */
+  #onResizePointerUp(e, moveHandler, upHandler) {
+    this.resize.active = false
     window.removeEventListener('pointermove', moveHandler)
     window.removeEventListener('pointerup', upHandler)
   }
