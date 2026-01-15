@@ -1,80 +1,59 @@
 import { el } from '../../utils/dom.js'
-import { ChatSocket } from './socket.js'
-import { getUsername, setUsername } from './storage.js'
 import './chat.css'
+import { createChatSocket } from './socket.js'
+import { getUsername, setUsername, getChannel, setChannel } from './storage.js'
+
+const API_KEY = 'eDBE76deU7L0H9mEBgxUKVR0VCnq0XBd'
 
 /**
- * Chat window app (client side). Multiple instances supported.
+ * Chat app (supports multiple instances).
  */
 export class ChatApp {
   constructor() {
     this.username = getUsername()
+    this.channel = getChannel()
+
+    /** @type {{type?: string, data?: string, username?: string, channel?: string}[]} */
     this.messages = []
-    this.maxMessages = 20
 
-    // TODO: Replace this URL with the one provided in your assignment repo.
-    // If your course provides a ws(s) URL, put it here.
-    this.socketUrl = 'wss://echo.websocket.org' // placeholder; replace!
-    this.socket = new ChatSocket(this.socketUrl)
+    /** @type {ReturnType<typeof createChatSocket> | null} */
+    this.client = null
 
-    this.socket.onState = (state) => {
-      if (this.statusEl) this.statusEl.textContent = `Status: ${state}`
-    }
-
-    this.socket.onMessage = (data) => {
-      // Normalize into a displayable message object
-      const msg = this.#normalizeIncoming(data)
-      this.messages.push(msg)
-      this.messages = this.messages.slice(-this.maxMessages)
-      this.#renderMessages()
-    }
+    /** @type {HTMLElement | null} */
+    this.root = null
+    /** @type {HTMLElement | null} */
+    this.messagesEl = null
+    /** @type {HTMLTextAreaElement | null} */
+    this.inputEl = null
+    /** @type {HTMLElement | null} */
+    this.statusEl = null
   }
 
   /**
    * @returns {HTMLElement}
    */
   render() {
-    const usernameRow = el('div', { class: 'pwd-card' },
-      el('div', { class: 'pwd-row-wrap' },
-        el('div', {}, el('strong', {}, 'Username'), el('div', { class: 'pwd-muted' }, 'Saved between sessions')),
-        el('div', { style: { flex: '1' } })
-      ),
-      el('div', { style: { height: '8px' } }),
-      this.usernameInput = el('input', {
-        class: 'pwd-input',
-        placeholder: 'Enter username…',
-        value: this.username
-      }),
-      el('div', { style: { height: '8px' } }),
-      el('div', { class: 'pwd-row' },
-        el('button', {
-          class: 'pwd-button',
-          type: 'button',
-          onClick: () => this.#saveUsername()
-        }, 'Save'),
-        this.statusEl = el('div', { class: 'pwd-muted' }, 'Status: closed')
-      )
+    this.statusEl = el('div', { class: 'pwd-muted' }, 'Disconnected')
+
+    const header = el('div', { class: 'pwd-row-wrap' },
+      el('div', { class: 'pwd-muted' }, 'Chat (WebSocket)'),
+      this.statusEl
     )
 
-    const connectRow = el('div', { class: 'pwd-row-wrap' },
-      el('button', {
-        class: 'pwd-button',
-        type: 'button',
-        onClick: () => this.#connect()
-      }, 'Connect'),
-      el('button', {
-        class: 'pwd-button',
-        type: 'button',
-        onClick: () => this.#disconnect()
-      }, 'Disconnect')
-    )
+    // If no username yet: show a setup panel.
+    const setupPanel = this.username ? null : this.#renderUsernameSetup()
 
-    this.messagesEl = el('div', { class: 'chat-messages' })
+    // Channel row (plus "Change username" button)
+    const channelRow = this.#renderChannelRow()
 
-    this.textareaEl = el('textarea', {
+    this.messagesEl = el('div', { class: 'pwd-card', style: { height: '230px', overflow: 'auto' } })
+    this.#renderMessages()
+
+    this.inputEl = /** @type {HTMLTextAreaElement} */ (el('textarea', {
       class: 'pwd-textarea',
-      placeholder: 'Write message…'
-    })
+      placeholder: 'Write a message…',
+      onKeydown: (e) => this.#onInputKey(e)
+    }))
 
     const sendBtn = el('button', {
       class: 'pwd-button',
@@ -82,90 +61,183 @@ export class ChatApp {
       onClick: () => this.#send()
     }, 'Send')
 
-    const inputRow = el('div', { class: 'pwd-row', style: { alignItems: 'flex-start' } },
-      el('div', { style: { flex: '1' } }, this.textareaEl),
+    const composer = el('div', { class: 'pwd-row-wrap' },
+      this.inputEl,
       sendBtn
     )
 
-    // Ask for username on first open (requirement)
-    if (!this.username) {
-      // focus after mount
-      queueMicrotask(() => this.usernameInput?.focus())
-    }
-
-    return el('div', {},
-      usernameRow,
+    this.root = el('div', {},
+      header,
       el('div', { style: { height: '10px' } }),
-      el('div', { class: 'pwd-card' },
-        connectRow,
-        el('div', { style: { height: '10px' } }),
-        this.messagesEl,
-        el('div', { style: { height: '10px' } }),
-        inputRow,
-        el('div', { class: 'pwd-muted', style: { marginTop: '8px' } },
-          'Note: Replace the placeholder WebSocket URL in ChatApp.js with your course server.'
-        )
-      )
+      setupPanel,
+      channelRow,
+      el('div', { style: { height: '10px' } }),
+      this.messagesEl,
+      el('div', { style: { height: '10px' } }),
+      composer
+    )
+
+    // Connect automatically if we already have a username
+    if (this.username) this.#connect()
+
+    return this.root
+  }
+
+  #renderUsernameSetup() {
+    const input = /** @type {HTMLInputElement} */ (el('input', {
+      class: 'pwd-input',
+      placeholder: 'Choose a username (saved for next time)'
+    }))
+
+    const saveBtn = el('button', {
+      class: 'pwd-button',
+      type: 'button',
+      onClick: () => {
+        const name = input.value.trim()
+        if (!name) return
+        this.username = name
+        setUsername(name)
+
+        // Remove setup panel and connect
+        this.root?.replaceChildren(this.render())
+      }
+    }, 'Save username')
+
+    return el('div', { class: 'pwd-card' },
+      el('div', { class: 'pwd-muted' }, 'First time here: set your username.'),
+      el('div', { style: { height: '8px' } }),
+      el('div', { class: 'pwd-row-wrap' }, input, saveBtn)
     )
   }
 
-  #saveUsername() {
-    const name = String(this.usernameInput?.value ?? '').trim()
-    if (!name) return
-    this.username = name
-    setUsername(name)
+  // ✅ UPDATED: adds "Change username" so you can re-trigger first-start flow
+  #renderChannelRow() {
+    const channelInput = /** @type {HTMLInputElement} */ (el('input', {
+      class: 'pwd-input',
+      value: this.channel,
+      placeholder: 'Channel (optional)'
+    }))
+
+    const applyBtn = el('button', {
+      class: 'pwd-button',
+      type: 'button',
+      onClick: () => {
+        const c = channelInput.value.trim() || 'public'
+        this.channel = c
+        setChannel(c)
+
+        // reconnect with new channel (optional but consistent)
+        this.#disconnect()
+        if (this.username) this.#connect()
+      }
+    }, 'Use channel')
+
+    const changeUserBtn = el('button', {
+      class: 'pwd-button',
+      type: 'button',
+      onClick: () => {
+        // Clear saved username so the next render shows the username prompt
+        localStorage.removeItem('pwd.chat.username')
+        this.username = null
+
+        this.#disconnect()
+        this.root?.replaceChildren(this.render())
+      }
+    }, 'Change username')
+
+    return el('div', { class: 'pwd-row-wrap' },
+      el('div', { class: 'pwd-muted' }, 'Channel:'),
+      channelInput,
+      applyBtn,
+      changeUserBtn
+    )
   }
 
   #connect() {
-    this.#saveUsername()
-    this.socket.connect()
+    if (this.client) return
+    if (!this.username) return
+
+    this.#setStatus('Connecting…')
+
+    this.client = createChatSocket({
+      key: API_KEY,
+      username: this.username,
+      channel: this.channel,
+      onOpen: () => this.#setStatus(`Connected as ${this.username} (#${this.channel})`),
+      onClose: () => this.#setStatus('Disconnected'),
+      onError: () => this.#setStatus('Connection error'),
+      onMessage: (msg) => this.#handleIncoming(msg)
+    })
   }
 
   #disconnect() {
-    this.socket.close()
+    if (!this.client) return
+    this.client.close()
+    this.client = null
+    this.#setStatus('Disconnected')
   }
 
-  #send() {
-    this.#saveUsername()
-    const text = String(this.textareaEl?.value ?? '').trim()
-    if (!text) return
-    if (!this.username) return
-
-    // Protocol depends on your course server.
-    // This is a generic shape you can adapt once you check server docs.
-    const outgoing = {
-      type: 'message',
-      username: this.username,
-      text,
-      ts: Date.now()
-    }
-
-    this.socket.send(outgoing)
-    this.textareaEl.value = ''
+  #setStatus(text) {
+    if (this.statusEl) this.statusEl.textContent = text
   }
 
-  #normalizeIncoming(data) {
-    // Try to map whatever comes in into a UI-friendly format
-    if (data && typeof data === 'object') {
-      const username = data.username ?? data.user ?? 'unknown'
-      const text = data.text ?? data.message ?? JSON.stringify(data)
-      const ts = data.ts ?? Date.now()
-      return { username, text, ts }
+  #handleIncoming(msg) {
+    // Keep only the latest 20 since opening the chat window
+    this.messages.push({
+      type: msg.type,
+      data: msg.data,
+      username: msg.username,
+      channel: msg.channel
+    })
+
+    if (this.messages.length > 20) {
+      this.messages = this.messages.slice(this.messages.length - 20)
     }
-    return { username: 'server', text: String(data), ts: Date.now() }
+
+    this.#renderMessages()
   }
 
   #renderMessages() {
     if (!this.messagesEl) return
-    this.messagesEl.replaceChildren(
-      ...this.messages.map((m) =>
-        el('div', { class: 'chat-msg' },
-          el('div', { class: 'chat-msg__meta' },
-            `${m.username} • ${new Date(m.ts).toLocaleTimeString()}`
-          ),
-          el('div', { class: 'chat-msg__text' }, m.text)
-        )
+
+    if (this.messages.length === 0) {
+      this.messagesEl.replaceChildren(
+        el('div', { class: 'pwd-muted' }, 'No messages yet.')
       )
-    )
+      return
+    }
+
+    const nodes = this.messages.map((m) => {
+      const who = m.username || 'Unknown'
+      const chan = m.channel ? ` #${m.channel}` : ''
+      const text = m.data ?? ''
+      return el('div', { style: { padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.10)' } },
+        el('div', { class: 'pwd-muted' }, `${who}${chan}`),
+        el('div', {}, text)
+      )
+    })
+
+    this.messagesEl.replaceChildren(...nodes)
+
+    // Scroll to bottom
+    this.messagesEl.scrollTop = this.messagesEl.scrollHeight
+  }
+
+  #onInputKey(e) {
+    // Enter sends (Shift+Enter = new line)
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      this.#send()
+    }
+  }
+
+  #send() {
+    if (!this.client || !this.inputEl) return
+    const text = this.inputEl.value.trim()
+    if (!text) return
+
+    this.client.sendMessage(text)
+    this.inputEl.value = ''
+    this.inputEl.focus()
   }
 }
