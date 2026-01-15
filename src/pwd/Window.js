@@ -73,15 +73,24 @@ export class Window {
    * @returns {HTMLElement}
    */
   render() {
-    const closeBtn = el('button', {
-      class: 'pwd-window__btn',
-      type: 'button',
-      title: 'Close window',
-      onClick: (e) => {
-        e.stopPropagation()
-        this.onRequestClose(this.id)
-      }
-    }, '✕')
+  const closeBtn = el('button', {
+    class: 'pwd-window__btn',
+    type: 'button',
+    title: 'Close window',
+
+  // IMPORTANT: stop drag from starting when pressing the close button
+    onPointerdown: (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+    },
+
+    onClick: (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      this.onRequestClose(this.id)
+    }
+  }, '✕')
+
 
     const titlebar = el('div', {
       class: 'pwd-window__titlebar',
@@ -126,14 +135,17 @@ export class Window {
    * @returns {{x:number,y:number}}
    */
   #clampToDesktop(x, y) {
-    const desk = this.desktopEl.getBoundingClientRect()
+  // Use clientWidth/clientHeight instead of getBoundingClientRect() for stability
+    const deskW = this.desktopEl.clientWidth
+    const deskH = this.desktopEl.clientHeight
+
     const w = this.size.w
     const h = this.size.h
 
     const minX = 0
     const minY = 0
-    const maxX = Math.max(0, Math.floor(desk.width - w))
-    const maxY = Math.max(0, Math.floor(desk.height - h))
+    const maxX = Math.max(0, deskW - w)
+    const maxY = Math.max(0, deskH - h)
 
     return {
       x: Math.min(Math.max(x, minX), maxX),
@@ -141,12 +153,16 @@ export class Window {
     }
   }
 
+
   /**
    * @param {PointerEvent} e
    */
   #onPointerDown(e) {
-    // Only start drag on primary button
+  // Only start drag on primary button
     if (e.button !== 0) return
+
+  // IMPORTANT: prevent text selection / drag-image behavior
+    e.preventDefault()
 
     this.onRequestFocus(this.id)
 
@@ -157,7 +173,12 @@ export class Window {
     this.drag.originY = this.pos.y
     this.drag.pointerId = e.pointerId
 
-    /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId)
+    // Capture pointer on the WINDOW ROOT (more reliable than titlebar)
+    try {
+        this.root?.setPointerCapture(e.pointerId)
+    } catch {
+        // ignore if capture fails in some cases
+    }
 
     const move = (ev) => this.#onPointerMove(ev)
     const up = (ev) => this.#onPointerUp(ev, move, up)
@@ -165,6 +186,7 @@ export class Window {
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up, { once: true })
   }
+
 
   /**
    * @param {PointerEvent} e
