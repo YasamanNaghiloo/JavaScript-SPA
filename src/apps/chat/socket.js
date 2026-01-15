@@ -1,49 +1,74 @@
+const DEFAULT_URL = 'wss://courselab.lnu.se/message-app/socket'
+
 /**
- * Minimal WebSocket wrapper.
- * You will need to set the server URL according to your assignment repo instructions.
+ * Create a websocket client for the course message app.
+ *
+ * @param {object} opts
+ * @param {string} opts.key
+ * @param {string} opts.username
+ * @param {string} [opts.channel]
+ * @param {(msg: any) => void} opts.onMessage
+ * @param {() => void} [opts.onOpen]
+ * @param {() => void} [opts.onClose]
+ * @param {(err: Event) => void} [opts.onError]
  */
-export class ChatSocket {
-  /**
-   * @param {string} url
-   */
-  constructor(url) {
-    this.url = url
-    /** @type {WebSocket | null} */
-    this.ws = null
+export function createChatSocket({ key, username, channel = 'public', onMessage, onOpen, onClose, onError }) {
+  const ws = new WebSocket(DEFAULT_URL)
+  let closed = false
 
-    /** @type {(msg: any) => void} */
-    this.onMessage = () => {}
+  ws.addEventListener('open', () => {
+    if (onOpen) onOpen()
+  })
 
-    /** @type {(state: 'open'|'closed'|'error') => void} */
-    this.onState = () => {}
-  }
+  ws.addEventListener('message', (event) => {
+    let payload = null
+    try {
+      payload = JSON.parse(event.data)
+    } catch {
+      return
+    }
 
-  connect() {
-    this.ws = new WebSocket(this.url)
+    // Ignore heartbeat completely
+    if (payload?.type === 'heartbeat') return
 
-    this.ws.addEventListener('open', () => this.onState('open'))
-    this.ws.addEventListener('close', () => this.onState('closed'))
-    this.ws.addEventListener('error', () => this.onState('error'))
+    onMessage(payload)
+  })
 
-    this.ws.addEventListener('message', (ev) => {
-      try {
-        const data = JSON.parse(ev.data)
-        this.onMessage(data)
-      } catch {
-        this.onMessage({ type: 'raw', data: String(ev.data) })
-      }
-    })
-  }
+  ws.addEventListener('close', () => {
+    closed = true
+    if (onClose) onClose()
+  })
+
+  ws.addEventListener('error', (e) => {
+    if (onError) onError(e)
+  })
 
   /**
-   * @param {any} obj
+   * @param {string} text
    */
-  send(obj) {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return
-    this.ws.send(JSON.stringify(obj))
+  function sendMessage(text) {
+    if (closed) return
+    if (ws.readyState !== WebSocket.OPEN) return
+
+    const msg = {
+      type: 'message',
+      data: text,
+      username,
+      channel,
+      key
+    }
+
+    ws.send(JSON.stringify(msg))
   }
 
-  close() {
-    this.ws?.close()
+  function close() {
+    closed = true
+    try {
+      ws.close()
+    } catch {
+      // ignore
+    }
   }
+
+  return { sendMessage, close, ws }
 }

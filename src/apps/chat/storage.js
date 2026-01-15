@@ -1,11 +1,30 @@
-import { readJson, writeJson } from '../../utils/storage.js'
+const USERNAME_KEY = 'pwd.chat.username'
+const CHANNEL_KEY = 'pwd.chat.channel'
 
-const KEY = 'pwd.chat.username'
-
+/**
+ * @returns {string | null}
+ */
 export function getUsername() {
-  return readJson(KEY, '')
+  return localStorage.getItem(USERNAME_KEY)
 }
 
-export function setUsername(name) {
-  writeJson(KEY, String(name ?? '').trim())
+/**
+ * @param {string} username
+ */
+export function setUsername(username) {
+  localStorage.setItem(USERNAME_KEY, username)
+}
+
+/**
+ * @returns {string}
+ */
+export function getChannel() {
+  return localStorage.getItem(CHANNEL_KEY) || 'public'
+}
+
+/**
+ * @param {string} channel
+ */
+export function setChannel(channel) {
+  localStorage.setItem(CHANNEL_KEY, channel)
 }
