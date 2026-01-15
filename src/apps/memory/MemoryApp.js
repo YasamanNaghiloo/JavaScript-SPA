@@ -13,16 +13,27 @@ export class MemoryApp {
     this.firstIndex = null
     this.locked = false
 
+    // Move counter (1 move = when second card in a pair is flipped)
+    this.moves = 0
+    /** @type {HTMLElement | null} */
+    this.movesEl = null
+
     // Keyboard accessibility: keep a "cursor" index.
     this.cursor = 0
+
+    /** @type {HTMLElement | null} */
+    this.gridEl = null
   }
 
   /**
    * @returns {HTMLElement}
    */
   render() {
+    this.movesEl = el('div', { class: 'pwd-muted' }, `Moves: ${this.moves}`)
+
     const header = el('div', { class: 'pwd-row-wrap' },
       el('div', { class: 'pwd-muted' }, 'Keyboard: arrows to move, Enter/Space to flip.'),
+      this.movesEl,
       el('button', { class: 'pwd-button', type: 'button', onClick: () => this.#reset() }, 'New game')
     )
 
@@ -32,11 +43,20 @@ export class MemoryApp {
     return el('div', {}, header, el('div', { style: { height: '10px' } }), this.gridEl)
   }
 
+  #updateMoves() {
+    if (this.movesEl) this.movesEl.textContent = `Moves: ${this.moves}`
+  }
+
   #reset() {
     this.cards = createDeck(this.pairs)
     this.firstIndex = null
     this.locked = false
     this.cursor = 0
+
+    // reset move counter
+    this.moves = 0
+    this.#updateMoves()
+
     this.#renderGrid()
   }
 
@@ -99,6 +119,10 @@ export class MemoryApp {
       this.firstIndex = index
       return
     }
+
+    // ✅ second card flipped -> count 1 move (attempt)
+    this.moves += 1
+    this.#updateMoves()
 
     const first = this.cards[this.firstIndex]
     if (first.value === card.value) {

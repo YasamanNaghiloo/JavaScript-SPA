@@ -49,32 +49,25 @@ export class Desktop {
   }
 
   /**
+   * Desktop icon.
+   * Double-click opens the app.
+   * Keyboard Enter/Space opens for accessibility.
+   *
    * @param {{label: string, glyph: string, onOpen: () => void}} cfg
    * @returns {HTMLElement}
    */
   #icon(cfg) {
-    // Many PWDs use double-click; we allow both click + double click.
-    let clickTimer = null
-
     const open = () => cfg.onOpen()
-
-    const onClick = () => {
-      // single click opens too (requirement says click or double click)
-      if (clickTimer) window.clearTimeout(clickTimer)
-      clickTimer = window.setTimeout(open, 150)
-    }
-
-    const onDblClick = () => {
-      if (clickTimer) window.clearTimeout(clickTimer)
-      open()
-    }
 
     return el('div', {
       class: 'pwd-icon',
       role: 'button',
       tabindex: '0',
-      onClick,
-      onDblclick: onDblClick,
+
+      // ✅ double-click ONLY
+      onDblclick: () => open(),
+
+      // ✅ keyboard accessibility
       onKeydown: (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
