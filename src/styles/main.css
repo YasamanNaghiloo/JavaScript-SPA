@@ -18,6 +18,17 @@ body {
   color: var(--text);
 }
 
+/* Force all form controls to inherit app font */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+
 #app { height: 100%; }
 
 .pwd-desktop {
@@ -44,13 +55,21 @@ body {
 
 
 .pwd-icon-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 92px);
-  gap: 16px;
-  align-content: start;
-  justify-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  align-items: center;
+  width: 96px;
+
+  /* left-side column */
+  position: absolute;
+  top: 18px;
+  left: 18px;
+
   user-select: none;
 }
+
 
 .pwd-icon {
   width: 92px;
@@ -100,26 +119,34 @@ body {
   touch-action: none;    /* IMPORTANT: stop browser from hijacking pointer drag */
 }
 
-/* Generic window */
 .pwd-window {
   position: absolute;
   width: 420px;
   height: 320px;
+
+  /* ✅ SOLID background */
+  background: #1e2438;
+
   border-radius: var(--radius);
-  background: var(--panel);
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: var(--shadow);
+
   overflow: hidden;
   display: grid;
   grid-template-rows: 42px 1fr;
+
   pointer-events: auto;
-  backdrop-filter: blur(10px);
+
+  /* ❌ remove transparency effects */
+  backdrop-filter: none;
 }
 
+
 .pwd-window.is-focused {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: var(--panel-strong);
+  background: #252c45;
+  border-color: rgba(255, 255, 255, 0.4);
 }
+
 
 .pwd-window__titlebar {
   display: grid;
@@ -157,10 +184,11 @@ body {
 .pwd-window__btn:hover {
   background: rgba(255, 255, 255, 0.12);
 }
+
 .pwd-window__content {
-  padding: 12px;
-  overflow: auto;
+  background: #1e2438;
 }
+
 
 /* Small helper UI */
 .pwd-card {
