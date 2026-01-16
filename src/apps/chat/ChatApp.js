@@ -35,7 +35,7 @@ export class ChatApp {
   render() {
     this.statusEl = el('div', { class: 'pwd-muted' }, 'Disconnected')
 
-    const header = el('div', { class: 'pwd-row-wrap' },
+    const header = el('div', { class: 'pwd-row-wrap chat-header' },
       el('div', { class: 'pwd-muted' }, 'Chat (WebSocket)'),
       this.statusEl
     )
@@ -43,37 +43,36 @@ export class ChatApp {
     // If no username yet: show a setup panel.
     const setupPanel = this.username ? null : this.#renderUsernameSetup()
 
-    // Channel row (plus "Change username" button)
+    // Channel row + change username button
     const channelRow = this.#renderChannelRow()
 
-    this.messagesEl = el('div', { class: 'pwd-card', style: { height: '230px', overflow: 'auto' } })
+    // ✅ No fixed height here — flex will handle it
+    this.messagesEl = el('div', { class: 'pwd-card chat-messages' })
     this.#renderMessages()
 
     this.inputEl = /** @type {HTMLTextAreaElement} */ (el('textarea', {
-      class: 'pwd-textarea',
+      class: 'pwd-textarea chat-input',
       placeholder: 'Write a message…',
       onKeydown: (e) => this.#onInputKey(e)
     }))
 
     const sendBtn = el('button', {
-      class: 'pwd-button',
+      class: 'pwd-button chat-send',
       type: 'button',
       onClick: () => this.#send()
     }, 'Send')
 
-    const composer = el('div', { class: 'pwd-row-wrap' },
+    const composer = el('div', { class: 'chat-composer' },
       this.inputEl,
       sendBtn
     )
 
-    this.root = el('div', {},
+    // ✅ Root is a flex column, so composer stays visible
+    this.root = el('div', { class: 'chat-app' },
       header,
-      el('div', { style: { height: '10px' } }),
       setupPanel,
       channelRow,
-      el('div', { style: { height: '10px' } }),
       this.messagesEl,
-      el('div', { style: { height: '10px' } }),
       composer
     )
 
@@ -98,24 +97,23 @@ export class ChatApp {
         this.username = name
         setUsername(name)
 
-        // Remove setup panel and connect
+        // Re-render and connect
         this.root?.replaceChildren(this.render())
       }
     }, 'Save username')
 
-    return el('div', { class: 'pwd-card' },
+    return el('div', { class: 'pwd-card chat-setup' },
       el('div', { class: 'pwd-muted' }, 'First time here: set your username.'),
       el('div', { style: { height: '8px' } }),
       el('div', { class: 'pwd-row-wrap' }, input, saveBtn)
     )
   }
 
-  // ✅ UPDATED: adds "Change username" so you can re-trigger first-start flow
   #renderChannelRow() {
     const channelInput = /** @type {HTMLInputElement} */ (el('input', {
       class: 'pwd-input',
       value: this.channel,
-      placeholder: 'Channel (optional)'
+      placeholder: 'Channel'
     }))
 
     const applyBtn = el('button', {
@@ -126,7 +124,7 @@ export class ChatApp {
         this.channel = c
         setChannel(c)
 
-        // reconnect with new channel (optional but consistent)
+        // reconnect with new channel
         this.#disconnect()
         if (this.username) this.#connect()
       }
@@ -136,16 +134,14 @@ export class ChatApp {
       class: 'pwd-button',
       type: 'button',
       onClick: () => {
-        // Clear saved username so the next render shows the username prompt
         localStorage.removeItem('pwd.chat.username')
         this.username = null
-
         this.#disconnect()
         this.root?.replaceChildren(this.render())
       }
     }, 'Change username')
 
-    return el('div', { class: 'pwd-row-wrap' },
+    return el('div', { class: 'pwd-row-wrap chat-channel' },
       el('div', { class: 'pwd-muted' }, 'Channel:'),
       channelInput,
       applyBtn,
@@ -182,7 +178,6 @@ export class ChatApp {
   }
 
   #handleIncoming(msg) {
-    // Keep only the latest 20 since opening the chat window
     this.messages.push({
       type: msg.type,
       data: msg.data,
@@ -190,6 +185,7 @@ export class ChatApp {
       channel: msg.channel
     })
 
+    // Keep only the latest 20 since opening the chat window
     if (this.messages.length > 20) {
       this.messages = this.messages.slice(this.messages.length - 20)
     }
@@ -211,15 +207,13 @@ export class ChatApp {
       const who = m.username || 'Unknown'
       const chan = m.channel ? ` #${m.channel}` : ''
       const text = m.data ?? ''
-      return el('div', { style: { padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.10)' } },
+      return el('div', { class: 'chat-msg' },
         el('div', { class: 'pwd-muted' }, `${who}${chan}`),
         el('div', {}, text)
       )
     })
 
     this.messagesEl.replaceChildren(...nodes)
-
-    // Scroll to bottom
     this.messagesEl.scrollTop = this.messagesEl.scrollHeight
   }
 
