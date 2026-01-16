@@ -34,9 +34,9 @@ export class Desktop {
         onOpen: () => this.#openChat()
       }),
       this.#icon({
-        label: 'Extra',
-        glyph: '⭐',
-        onOpen: () => this.#openExtra()
+        label: 'Calculator',
+        glyph: '🧮',
+        onOpen: () => this.#openCalculator()
       })
     )
 
@@ -102,13 +102,13 @@ export class Desktop {
     })
   }
 
-  #openExtra() {
+  #openCalculator() {
     if (!this.wm) return
     const app = new ExtraApp()
     this.wm.openWindow({
-      title: 'Extra',
-      w: 420,
-      h: 320,
+      title: 'Calculator',
+      w: 360,
+      h: 420,
       renderContent: () => app.render()
     })
   }
