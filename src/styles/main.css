@@ -26,7 +26,22 @@ body {
   position: relative;
   overflow: hidden;
   padding: 18px;
+
+  /* 🌄 Desktop background */
+  background-image: url('../assets/bliss.jpg');
+  background-size: cover;        /* Fill the screen */
+  background-position: center;   /* Center image */
+  background-repeat: no-repeat;
 }
+
+.pwd-desktop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.15); /* subtle dark overlay */
+  pointer-events: none;
+}
+
 
 .pwd-icon-grid {
   display: grid;
