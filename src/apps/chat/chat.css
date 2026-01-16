@@ -1,21 +1,48 @@
-.chat-messages {
-  display: grid;
-  gap: 8px;
-  margin: 10px 0;
+/* Chat layout: keep composer visible, messages area fills remaining space */
+.chat-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0; /* important for flex + overflow */
+  gap: 10px;
 }
 
+.chat-header,
+.chat-channel {
+  flex: 0 0 auto;
+}
+
+.chat-setup {
+  flex: 0 0 auto;
+}
+
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 0;             /* important so it can shrink */
+  overflow: auto;
+  padding: 12px;
+}
+
+/* Keep textarea + send always visible */
+.chat-composer {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.chat-input {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.chat-send {
+  white-space: nowrap;
+}
+
+/* Small message styling */
 .chat-msg {
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.14);
-  background: rgba(0,0,0,0.16);
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
-.chat-msg__meta {
-  font-size: 12px;
-  color: rgba(255,255,255,0.72);
-  margin-bottom: 6px;
-}
-.chat-msg__text {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
+
