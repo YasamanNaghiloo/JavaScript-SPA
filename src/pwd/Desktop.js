@@ -87,22 +87,25 @@ export class Desktop {
     const app = new MemoryApp()
     this.wm.openWindow({
       title: 'Memory',
-      w: 520,
-      h: 420,
+      w: 560,
+      h: 600,          // ✅ bigger so all cards fit
+      appId: 'memory',
       renderContent: () => app.render()
     })
   }
+
 
   #openChat() {
     if (!this.wm) return
     const app = new ChatApp()
     this.wm.openWindow({
       title: 'Chat',
-      w: 520,
-      h: 420,
+      w: 560,
+      h: 560,   // ✅ increased so textarea is visible
       renderContent: () => app.render()
     })
   }
+
 
   #openCalculator() {
     if (!this.wm) return
