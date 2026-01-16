@@ -25,17 +25,17 @@ export class Desktop {
     const iconGrid = el('div', { class: 'pwd-icon-grid' },
       this.#icon({
         label: 'Memory',
-        glyph: '🧠',
+        iconSrc: '/icons/memory.png',
         onOpen: () => this.#openMemory()
       }),
       this.#icon({
         label: 'Chat',
-        glyph: '💬',
+        iconSrc: '/icons/chat.png',
         onOpen: () => this.#openChat()
       }),
       this.#icon({
         label: 'Calculator',
-        glyph: '🧮',
+        iconSrc: '/icons/calc.png',
         onOpen: () => this.#openCalculator()
       })
     )
@@ -53,7 +53,7 @@ export class Desktop {
    * Double-click opens the app.
    * Keyboard Enter/Space opens for accessibility.
    *
-   * @param {{label: string, glyph: string, onOpen: () => void}} cfg
+   * @param {{label: string, iconSrc: string, onOpen: () => void}} cfg
    * @returns {HTMLElement}
    */
   #icon(cfg) {
@@ -63,11 +63,7 @@ export class Desktop {
       class: 'pwd-icon',
       role: 'button',
       tabindex: '0',
-
-      // ✅ double-click ONLY
       onDblclick: () => open(),
-
-      // ✅ keyboard accessibility
       onKeydown: (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
@@ -75,7 +71,13 @@ export class Desktop {
         }
       }
     },
-      el('div', { class: 'pwd-icon__glyph', 'aria-hidden': 'true' }, cfg.glyph),
+      el('div', { class: 'pwd-icon__glyph', 'aria-hidden': 'true' },
+        el('img', {
+          class: 'pwd-icon__img',
+          src: cfg.iconSrc,
+          alt: ''
+        })
+      ),
       el('div', { class: 'pwd-icon__label' }, cfg.label)
     )
   }
