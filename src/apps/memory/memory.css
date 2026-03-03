@@ -16,9 +16,11 @@
   border: 1px solid var(--border);
 }
 
-.memory-card:focus {
-  outline: 2px solid var(--border);
-  outline-offset: 2px;
+.memory-card:focus,
+.memory-card:focus-visible {
+  outline: 3px solid var(--memory-accent, var(--px-accent));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.08);
 }
 
 .memory-card.is-matched {
@@ -26,8 +28,8 @@
   cursor: default;
 }
 
-/* Hover feedback – clear but professional */
-.pwd-window-body .memory-card:hover:not(.is-matched) {
+.pwd-window-body .memory-card:hover:not(.is-matched),
+.pwd-window-body .memory-card:focus-visible:not(.is-matched) {
   border-color: var(--memory-accent, var(--px-accent));
   background: #00000008;
 }
