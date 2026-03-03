@@ -33,14 +33,25 @@ export class MemoryApp {
 
     const header = el('div', { class: 'pwd-row-wrap' },
       el('div', { class: 'pwd-muted' }, 'Keyboard: arrows to move, Enter/Space to flip.'),
-      this.movesEl,
-      el('button', { class: 'pwd-button', type: 'button', onClick: () => this.#reset() }, 'New game')
+      this.movesEl
     )
 
     this.gridEl = el('div', { class: 'memory-grid', role: 'grid', 'aria-label': 'Memory cards' })
     this.#renderGrid()
 
-    return el('div', {}, header, el('div', { style: { height: '10px' } }), this.gridEl)
+    const newGameBtn = el('button', {
+      class: 'pwd-button',
+      type: 'button',
+      onClick: () => this.#reset()
+    }, 'New game')
+
+    const controls = el('div', { class: 'memory-controls' }, newGameBtn)
+
+    return el('div', { class: 'memory-app' },
+      header,
+      this.gridEl,
+      controls
+    )
   }
 
   #updateMoves () {
@@ -96,7 +107,22 @@ export class MemoryApp {
       this.#renderGrid()
     }
 
-    if (e.key === 'ArrowRight') { e.preventDefault(); moveFocus(index + 1) } else if (e.key === 'ArrowLeft') { e.preventDefault(); moveFocus(index - 1) } else if (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(index + cols) } else if (e.key === 'ArrowUp') { e.preventDefault(); moveFocus(index - cols) } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.#flip(index) }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      moveFocus(index + 1)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      moveFocus(index - 1)
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      moveFocus(index + cols)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      moveFocus(index - cols)
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      this.#flip(index)
+    }
   }
 
   /**
@@ -116,7 +142,7 @@ export class MemoryApp {
       return
     }
 
-    // ✅ second card flipped -> count 1 move (attempt)
+    // second card flipped -> count 1 move (attempt)
     this.moves += 1
     this.#updateMoves()
 

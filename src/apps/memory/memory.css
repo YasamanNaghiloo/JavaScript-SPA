@@ -38,3 +38,23 @@
 .pwd-window-body .memory-card.is-flipped {
   background: #00000008; /* soft professional blue */
 }
+
+.memory-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 12px;
+}
+
+/* Let the board fill available space */
+.memory-board {
+  flex: 1;
+}
+
+/* Put the button at the bottom */
+.memory-controls {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-start; /* or center if you prefer */
+  height: 40px;
+}
