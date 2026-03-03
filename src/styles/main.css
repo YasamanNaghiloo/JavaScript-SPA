@@ -21,12 +21,10 @@ body {
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  background: radial-gradient(
-    1200px 800px at 20% 20%,
-    #1b2a55 0%,
-    var(--bg) 55%,
-    #050913 100%
-  );
+  background: radial-gradient(1200px 800px at 20% 20%,
+      #1b2a55 0%,
+      var(--bg) 55%,
+      #050913 100%);
   color: var(--text);
 }
 
@@ -88,6 +86,8 @@ select {
   justify-items: center;
   border-radius: 12px;
   cursor: default;
+  transform: translateZ(0);
+  transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
 }
 
 .pwd-icon:hover {
@@ -96,6 +96,7 @@ select {
 
 .pwd-icon:active {
   background: rgb(255 255 255 / 0.09);
+  transform: scale(0.96);
 }
 
 .pwd-icon-glyph-box {
@@ -138,26 +139,42 @@ select {
   box-shadow: var(--shadow);
   overflow: hidden;
   pointer-events: auto;
-  
+  border: 1px solid rgb(255 255 255 / 0.22);
+
 }
 
 .pwd-window.is-focused {
   background: #252c45;
   border-color: rgb(255 255 255 / 0.4);
+  border-color: rgb(255 255 255 / 0.34);
+
 }
 
 .pwd-window-title-bar {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
-  padding: 8px 10px;
+  padding: 8px 12px;
+
   cursor: grab;
   user-select: none;
-  background: rgb(0 0 0 / 0.12);
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
   touch-action: none;
-  opacity: 0.5;
+
+  /* nicer "window chrome" */
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.10),
+    rgb(0 0 0 / 0.14)
+  );
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+
+  /* subtle glass */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  opacity: 0.75;
+  transition: opacity 120ms ease;
 }
 
 .pwd-window-title-bar:active {
@@ -172,7 +189,13 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
+
   font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+
+  /* makes title sit nicely */
+  padding-left: 2px;
 }
 
 .pwd-window-controls-bar {
@@ -183,25 +206,34 @@ select {
 .pwd-window-control-btn {
   width: 30px;
   height: 26px;
-  border-radius: 10px;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  background: rgb(255 255 255 / 0.08);
+  border-radius: 8px;
+  border: 1px solid white !important;
+  background: #e5484d !important;
+  color: white !important;
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  transition: background 120ms ease, transform 80ms ease;
 }
 
 .pwd-window-control-btn:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: #ff8185 !important;
+  /* lighter red on hover */
+}
+
+.pwd-window-control-btn:active {
+  transform: scale(0.85);
 }
 
 .pwd-window-body {
   background: #1e2438;
-
-  /* ✅ allow apps inside to use flex + scrolling */
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
+
 
 /* ================= Resize Handles ================= */
 

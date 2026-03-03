@@ -1,5 +1,5 @@
 import { el } from '../../utils/dom.js'
-
+import './extra.css'
 /**
  * Simple calculator app (extra window application).
  */

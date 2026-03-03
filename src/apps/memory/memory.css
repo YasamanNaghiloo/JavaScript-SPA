@@ -1,8 +1,16 @@
+/* ===============================
+   Memory Grid Layout
+================================= */
+
 .memory-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
+
+/* ===============================
+   Memory Cards
+================================= */
 
 .memory-card {
   height: 80px;
@@ -14,30 +22,50 @@
   border-radius: 12px;
   background: var(--panel);
   border: 1px solid var(--border);
+
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease,
+    border-color 120ms ease;
 }
 
-.memory-card:focus,
+/* Strong hover effect */
+.memory-card:hover:not(.is-matched) {
+  border-color: #63b3ed;
+  background: rgba(99, 179, 237, 0.15);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Strong keyboard focus */
 .memory-card:focus-visible {
-  outline: 3px solid var(--memory-accent, var(--px-accent));
+  outline: 3px solid #63b3ed;
   outline-offset: 3px;
-  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.08);
+  border-color: #63b3ed;
+  background: rgba(99, 179, 237, 0.18);
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 4px rgba(99, 179, 237, 0.25),
+    0 12px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* Flipped card */
+.memory-card.is-flipped {
+  background: rgba(99, 179, 237, 0.18);
+}
+
+/* Matched card */
 .memory-card.is-matched {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
+  transform: none;
+  box-shadow: none;
 }
 
-.pwd-window-body .memory-card:hover:not(.is-matched),
-.pwd-window-body .memory-card:focus-visible:not(.is-matched) {
-  border-color: var(--memory-accent, var(--px-accent));
-  background: #00000008;
-}
-
-/* Flipped card background */
-.pwd-window-body .memory-card.is-flipped {
-  background: #00000008; /* soft professional blue */
-}
+/* ===============================
+   Memory App Layout
+================================= */
 
 .memory-app {
   display: flex;
@@ -46,15 +74,33 @@
   gap: 12px;
 }
 
-/* Let the board fill available space */
-.memory-board {
+/* Let board fill space */
+.memory-grid {
   flex: 1;
 }
 
-/* Put the button at the bottom */
+/* Bottom controls */
 .memory-controls {
   margin-top: auto;
   display: flex;
-  justify-content: flex-start; /* or center if you prefer */
+  justify-content: center;
+  /* change to center if desired */
   height: 40px;
+  padding-bottom: 10px;
+
+}
+
+/* Memory New Game button */
+.memory-app .pwd-button {
+  background-color: rgb(255 255 255 / 0.16);
+  font-weight: 600;
+  transition: background 120ms ease, transform 80ms ease;
+}
+
+.memory-app .pwd-button:hover {
+  background-color: rgb(130, 130, 130);
+}
+
+.memory-app .pwd-button:active {
+  transform: scale(0.97);
 }

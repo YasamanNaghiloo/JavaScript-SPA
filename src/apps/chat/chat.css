@@ -52,3 +52,31 @@
 .chat-msg:last-child {
   border-bottom: none;
 }
+/* Fix spacing for the header + channel rows */
+.chat-header,
+.chat-channel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Optional: keep the channel input from getting too tiny */
+.chat-channel .pwd-input {
+  min-width: 160px;
+}
+
+/* All chat buttons same style as Send */
+.chat-app .pwd-button {
+  background-color: rgb(255 255 255 / 0.16);
+  color: white;
+}
+
+.chat-app .pwd-button:hover {
+  background-color: rgb(130, 130, 130);
+}
+
+.chat-app .pwd-button:active {
+  background-color: rgb(95, 95, 95);
+  transform: scale(0.97);
+}

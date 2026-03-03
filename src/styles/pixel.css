@@ -3,7 +3,6 @@
   --px-panel: #141b2d;
   --px-panel-alt: #1b2440;
   --px-border: #f2f2f2;
-  --px-accent: #55d6ff;
   --px-text: #f8f8f2;
   --px-muted: rgb(248 248 242 / 0.75);
   --px-shadow: 10px 10px 0 rgb(0 0 0 / 0.35);
@@ -157,4 +156,12 @@ body {
   background: var(--px-panel-alt);
   border: 2px solid var(--px-border);
   border-radius: 0;
+}
+
+.pwd-window-body .chat-header,
+.pwd-window-body .chat-channel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
