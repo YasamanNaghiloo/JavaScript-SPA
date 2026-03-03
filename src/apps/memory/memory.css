@@ -5,22 +5,34 @@
 }
 
 .memory-card {
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.08);
-  height: 74px;
+  height: 80px;
   display: grid;
   place-items: center;
   cursor: pointer;
   user-select: none;
-  font-size: 26px;
+  font-size: 30px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
 }
+
 .memory-card:focus {
-  outline: 2px solid rgba(255,255,255,0.35);
+  outline: 2px solid var(--border);
   outline-offset: 2px;
 }
+
 .memory-card.is-matched {
   opacity: 0.55;
   cursor: default;
 }
 
+/* Hover feedback – clear but professional */
+.pwd-window-body .memory-card:hover:not(.is-matched) {
+  border-color: var(--memory-accent, var(--px-accent));
+  background: #00000008;
+}
+
+/* Flipped card background */
+.pwd-window-body .memory-card.is-flipped {
+  background: #00000008; /* soft professional blue */
+}

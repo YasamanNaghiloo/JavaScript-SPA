@@ -12,7 +12,7 @@ const DEFAULT_URL = 'wss://courselab.lnu.se/message-app/socket'
  * @param {() => void} [opts.onClose]
  * @param {(err: Event) => void} [opts.onError]
  */
-export function createChatSocket({ key, username, channel = 'public', onMessage, onOpen, onClose, onError }) {
+export function createChatSocket ({ key, username, channel = 'public', onMessage, onOpen, onClose, onError }) {
   const ws = new WebSocket(DEFAULT_URL)
   let closed = false
 
@@ -46,7 +46,7 @@ export function createChatSocket({ key, username, channel = 'public', onMessage,
   /**
    * @param {string} text
    */
-  function sendMessage(text) {
+  function sendMessage (text) {
     if (closed) return
     if (ws.readyState !== WebSocket.OPEN) return
 
@@ -61,7 +61,7 @@ export function createChatSocket({ key, username, channel = 'public', onMessage,
     ws.send(JSON.stringify(msg))
   }
 
-  function close() {
+  function close () {
     closed = true
     try {
       ws.close()

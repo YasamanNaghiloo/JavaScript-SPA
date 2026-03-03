@@ -13,7 +13,7 @@ export class Window {
    * @param {(id: string) => void} opts.onRequestClose
    * @param {(id: string) => void} opts.onRequestFocus
    */
-  constructor({ id, title, desktopEl, renderContent, onRequestClose, onRequestFocus }) {
+  constructor ({ id, title, desktopEl, renderContent, onRequestClose, onRequestFocus }) {
     this.id = id
     this.title = title
     this.desktopEl = desktopEl
@@ -58,7 +58,7 @@ export class Window {
   /**
    * @param {{x?: number, y?: number, w?: number, h?: number}} patch
    */
-  setGeometry(patch) {
+  setGeometry (patch) {
     if (typeof patch.x === 'number') this.pos.x = patch.x
     if (typeof patch.y === 'number') this.pos.y = patch.y
     if (typeof patch.w === 'number') this.size.w = patch.w
@@ -69,7 +69,7 @@ export class Window {
   /**
    * @param {number} z
    */
-  setZIndex(z) {
+  setZIndex (z) {
     this.zIndex = z
     if (this.root) this.root.style.zIndex = String(z)
   }
@@ -77,7 +77,7 @@ export class Window {
   /**
    * @param {boolean} focused
    */
-  setFocused(focused) {
+  setFocused (focused) {
     this.focused = focused
     if (!this.root) return
     this.root.classList.toggle('is-focused', focused)
@@ -86,9 +86,9 @@ export class Window {
   /**
    * @returns {HTMLElement}
    */
-  render() {
+  render () {
     const closeBtn = el('button', {
-      class: 'pwd-window__btn',
+      class: 'pwd-window-control-btn',
       type: 'button',
       title: 'Close window',
 
@@ -106,15 +106,15 @@ export class Window {
     }, '✕')
 
     const titlebar = el('div', {
-      class: 'pwd-window__titlebar',
+      class: 'pwd-window-title-bar',
       onPointerdown: (e) => this.#onPointerDown(e),
       onMousedown: (e) => e.preventDefault() // avoid text selection
     },
-      el('div', { class: 'pwd-window__title' }, this.title),
-      el('div', { class: 'pwd-window__controls' }, closeBtn)
+    el('div', { class: 'pwd-window-title-text' }, this.title),
+    el('div', { class: 'pwd-window-controls-bar' }, closeBtn)
     )
 
-    const content = el('div', { class: 'pwd-window__content' }, this.renderContent())
+    const content = el('div', { class: 'pwd-window-body' }, this.renderContent())
 
     const root = el('div', {
       class: 'pwd-window',
@@ -138,7 +138,7 @@ export class Window {
     return root
   }
 
-  #createResizeHandle(dir) {
+  #createResizeHandle (dir) {
     return el('div', {
       class: `pwd-resize-handle ${dir}`,
       onPointerdown: (e) => this.#onResizePointerDown(e, dir),
@@ -146,7 +146,7 @@ export class Window {
     })
   }
 
-  #applyStyle() {
+  #applyStyle () {
     if (!this.root) return
     this.root.style.left = `${this.pos.x}px`
     this.root.style.top = `${this.pos.y}px`
@@ -160,7 +160,7 @@ export class Window {
    * @param {number} y
    * @returns {{x:number,y:number}}
    */
-  #clampToDesktop(x, y) {
+  #clampToDesktop (x, y) {
     const deskW = this.desktopEl.clientWidth
     const deskH = this.desktopEl.clientHeight
 
@@ -182,7 +182,7 @@ export class Window {
    * Start dragging from titlebar.
    * @param {PointerEvent} e
    */
-  #onPointerDown(e) {
+  #onPointerDown (e) {
     if (e.button !== 0) return
     e.preventDefault()
 
@@ -210,7 +210,7 @@ export class Window {
    * Drag move.
    * @param {PointerEvent} e
    */
-  #onPointerMove(e) {
+  #onPointerMove (e) {
     if (!this.drag.active) return
     if (this.drag.pointerId !== e.pointerId) return
 
@@ -227,7 +227,7 @@ export class Window {
    * @param {(e: PointerEvent) => void} moveHandler
    * @param {(e: PointerEvent) => void} upHandler
    */
-  #onPointerUp(e, moveHandler, upHandler) {
+  #onPointerUp (e, moveHandler, upHandler) {
     this.drag.active = false
     window.removeEventListener('pointermove', moveHandler)
     window.removeEventListener('pointerup', upHandler)
@@ -238,7 +238,7 @@ export class Window {
    * @param {PointerEvent} e
    * @param {string} dir
    */
-  #onResizePointerDown(e, dir) {
+  #onResizePointerDown (e, dir) {
     if (e.button !== 0) return
     e.preventDefault()
     e.stopPropagation()
@@ -270,7 +270,7 @@ export class Window {
    * Resize move.
    * @param {PointerEvent} e
    */
-  #onResizePointerMove(e) {
+  #onResizePointerMove (e) {
     if (!this.resize.active) return
     if (this.resize.pointerId !== e.pointerId) return
 
@@ -337,7 +337,7 @@ export class Window {
    * @param {(e: PointerEvent) => void} moveHandler
    * @param {(e: PointerEvent) => void} upHandler
    */
-  #onResizePointerUp(e, moveHandler, upHandler) {
+  #onResizePointerUp (e, moveHandler, upHandler) {
     this.resize.active = false
     window.removeEventListener('pointermove', moveHandler)
     window.removeEventListener('pointerup', upHandler)

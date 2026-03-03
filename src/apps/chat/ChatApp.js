@@ -9,7 +9,7 @@ const API_KEY = 'eDBE76deU7L0H9mEBgxUKVR0VCnq0XBd'
  * Chat app (supports multiple instances).
  */
 export class ChatApp {
-  constructor() {
+  constructor () {
     this.username = getUsername()
     this.channel = getChannel()
 
@@ -32,7 +32,7 @@ export class ChatApp {
   /**
    * @returns {HTMLElement}
    */
-  render() {
+  render () {
     this.statusEl = el('div', { class: 'pwd-muted' }, 'Disconnected')
 
     const header = el('div', { class: 'pwd-row-wrap chat-header' },
@@ -82,10 +82,10 @@ export class ChatApp {
     return this.root
   }
 
-  #renderUsernameSetup() {
+  #renderUsernameSetup () {
     const input = /** @type {HTMLInputElement} */ (el('input', {
       class: 'pwd-input',
-      placeholder: 'Choose a username (saved for next time)'
+      placeholder: 'Choose a username'
     }))
 
     const saveBtn = el('button', {
@@ -100,7 +100,7 @@ export class ChatApp {
         // Re-render and connect
         this.root?.replaceChildren(this.render())
       }
-    }, 'Save username')
+    }, 'Save')
 
     return el('div', { class: 'pwd-card chat-setup' },
       el('div', { class: 'pwd-muted' }, 'First time here: set your username.'),
@@ -109,7 +109,7 @@ export class ChatApp {
     )
   }
 
-  #renderChannelRow() {
+  #renderChannelRow () {
     const channelInput = /** @type {HTMLInputElement} */ (el('input', {
       class: 'pwd-input',
       value: this.channel,
@@ -149,7 +149,7 @@ export class ChatApp {
     )
   }
 
-  #connect() {
+  #connect () {
     if (this.client) return
     if (!this.username) return
 
@@ -166,18 +166,18 @@ export class ChatApp {
     })
   }
 
-  #disconnect() {
+  #disconnect () {
     if (!this.client) return
     this.client.close()
     this.client = null
     this.#setStatus('Disconnected')
   }
 
-  #setStatus(text) {
+  #setStatus (text) {
     if (this.statusEl) this.statusEl.textContent = text
   }
 
-  #handleIncoming(msg) {
+  #handleIncoming (msg) {
     this.messages.push({
       type: msg.type,
       data: msg.data,
@@ -193,7 +193,7 @@ export class ChatApp {
     this.#renderMessages()
   }
 
-  #renderMessages() {
+  #renderMessages () {
     if (!this.messagesEl) return
 
     if (this.messages.length === 0) {
@@ -217,7 +217,7 @@ export class ChatApp {
     this.messagesEl.scrollTop = this.messagesEl.scrollHeight
   }
 
-  #onInputKey(e) {
+  #onInputKey (e) {
     // Enter sends (Shift+Enter = new line)
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
@@ -225,7 +225,7 @@ export class ChatApp {
     }
   }
 
-  #send() {
+  #send () {
     if (!this.client || !this.inputEl) return
     const text = this.inputEl.value.trim()
     if (!text) return

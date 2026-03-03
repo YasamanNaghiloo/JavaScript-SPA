@@ -9,6 +9,7 @@
   "preview": "vite preview",
   "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
   "lint:js": "eslint src --ext .js",
+  "lint:fix": "eslint src --ext .js --fix",
   "lint:css": "stylelint \"src/**/*.css\"",
   "lint:html": "htmlhint \"src/**/*.html\""
 },

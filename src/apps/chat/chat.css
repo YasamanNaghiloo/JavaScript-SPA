@@ -3,24 +3,25 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 0; /* important for flex + overflow */
+  min-height: 0;
+  /* important for flex + overflow */
   gap: 10px;
 }
 
 .chat-header,
-.chat-channel {
-  flex: 0 0 auto;
-}
-
+.chat-channel,
 .chat-setup {
   flex: 0 0 auto;
 }
 
 .chat-messages {
   flex: 1 1 auto;
-  min-height: 0;             /* important so it can shrink */
+  min-height: 0;
+  /* important so it can shrink */
   overflow: auto;
   padding: 12px;
+  background: var(--panel);
+  border-radius: 10px;
 }
 
 /* Keep textarea + send always visible */
@@ -32,8 +33,10 @@
 }
 
 .chat-input {
-  min-height: 80px;
+  min-height: 150px;
   resize: vertical;
+  width: 100%;
+
 }
 
 .chat-send {
@@ -43,6 +46,9 @@
 /* Small message styling */
 .chat-msg {
   padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom: 1px solid var(--border);
 }
 
+.chat-msg:last-child {
+  border-bottom: none;
+}

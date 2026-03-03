@@ -4,7 +4,7 @@ import { el } from '../../utils/dom.js'
  * Simple calculator app (extra window application).
  */
 export class ExtraApp {
-  constructor() {
+  constructor () {
     /** @type {HTMLInputElement | null} */
     this.displayEl = null
 
@@ -18,7 +18,7 @@ export class ExtraApp {
   /**
    * @returns {HTMLElement}
    */
-  render() {
+  render () {
     this.displayEl = /** @type {HTMLInputElement} */ (el('input', {
       class: 'pwd-input',
       type: 'text',
@@ -71,7 +71,7 @@ export class ExtraApp {
   /**
    * @param {KeyboardEvent} e
    */
-  #onKey(e) {
+  #onKey (e) {
     const k = e.key
 
     // clear
@@ -93,7 +93,7 @@ export class ExtraApp {
   /**
    * @param {string} key
    */
-  #press(key) {
+  #press (key) {
     if (key === 'C') {
       this.expr = ''
       this.#update()
@@ -116,11 +116,11 @@ export class ExtraApp {
     this.#update()
   }
 
-  #update() {
+  #update () {
     if (this.displayEl) this.displayEl.value = this.expr
   }
 
-  #evaluate() {
+  #evaluate () {
     const safe = this.expr.trim()
 
     if (!safe) return

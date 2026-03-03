@@ -1,182 +1,160 @@
-/* src/styles/pixel.css */
-/* Pixel / retro theme overrides (CSS-only) */
-
 :root {
   --px-bg: #0b1020;
   --px-panel: #141b2d;
-  --px-panel2: #1b2440;
+  --px-panel-alt: #1b2440;
   --px-border: #f2f2f2;
-  --px-border-accent: #55d6ff;
+  --px-accent: #55d6ff;
   --px-text: #f8f8f2;
-  --px-muted: rgba(248, 248, 242, 0.75);
-  --px-shadow: 10px 10px 0 rgba(0, 0, 0, 0.35);
+  --px-muted: rgb(248 248 242 / 0.75);
+  --px-shadow: 10px 10px 0 rgb(0 0 0 / 0.35);
 }
 
-/* Global */
 body {
   background: var(--px-bg);
   color: var(--px-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  letter-spacing: 0.2px;
-
-  /* helps pixel-art images look crisp when scaled */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
   image-rendering: pixelated;
 }
 
-/* Desktop background */
-.pwd-desktop {
-  /* Your pixel wallpaper */
-  background-image: url('../assets/bliss.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-
-  /* Pixel grid overlay (subtle) */
-  position: relative;
-}
+/* ================= Desktop Overlay ================= */
 
 .pwd-desktop::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-
-  /* subtle scanline + grid overlay */
   background:
-    linear-gradient(transparent 92%, rgba(255,255,255,0.04) 92%) 0 0 / 100% 16px,
-    linear-gradient(90deg, transparent 92%, rgba(255,255,255,0.03) 92%) 0 0 / 16px 100%,
-    rgba(0, 0, 0, 0.12);
-
-  pointer-events: none; /* IMPORTANT: don’t break dragging/clicking */
+    linear-gradient(
+      transparent 92%,
+      rgb(255 255 255 / 0.04) 92%
+    ) 0 0 / 100% 16px,
+    linear-gradient(
+      90deg,
+      transparent 92%,
+      rgb(255 255 255 / 0.03) 92%
+    ) 0 0 / 16px 100%,
+    rgb(0 0 0 / 0.12);
 }
 
-/* Icons */
+/* ================= Icons ================= */
+
 .pwd-icon {
   border-radius: 0;
-  padding: 10px 8px;
-  outline: 2px solid transparent;
+  outline: 1px solid transparent;
 }
+
 .pwd-icon:hover {
-  background: rgba(85, 214, 255, 0.12);
-  outline: 2px solid var(--px-border-accent);
+  outline-color: var(--px-accent);
+  background: rgb(85 214 255 / 0.12);
 }
-.pwd-icon:active {
-  transform: translate(1px, 1px);
-}
-.pwd-icon__glyph {
+
+.pwd-icon-glyph-box {
   border-radius: 0;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.18);
+  border: 2px solid rgb(255 255 255 / 0.25);
+  background: rgb(0 0 0 / 0.18);
 }
-.pwd-icon__label {
+
+.pwd-icon-label-text {
   font-size: 11px;
   text-shadow: none;
 }
 
-/* Windows layer stays pointer-events none (your existing rule is fine) */
-.pwd-windows-layer {
-  pointer-events: none;
-}
-
-/* Windows */
-.pwd-window {
-  border-radius: 0;
-  background: var(--px-panel);
-  border: 3px solid var(--px-border);
-  box-shadow: var(--px-shadow);
-  backdrop-filter: none;
-}
-
-.pwd-window.is-focused {
-  border-color: var(--px-border-accent);
-}
-
-/* Titlebar */
-.pwd-window__titlebar {
-  border-radius: 0;
-  background: var(--px-panel2);
-  border-bottom: 3px solid var(--px-border);
-  padding: 10px 10px;
-  cursor: grab;
-}
-
-.pwd-window__titlebar:active {
-  cursor: grabbing;
-}
-
-.pwd-window__title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--px-text);
-}
-
-/* Window buttons (close/min/max if you add later) */
-.pwd-window__btn {
-  border-radius: 0;
-  width: 30px;
-  height: 24px;
-
-  background: #222a44;
-  border: 2px solid var(--px-border);
-  color: var(--px-text);
-  font-weight: 800;
-}
-.pwd-window__btn:hover {
-  border-color: var(--px-border-accent);
-}
-.pwd-window__btn:active {
-  transform: translate(1px, 1px);
-}
-
-/* Content */
-.pwd-window__content {
-  padding: 10px;
-}
-
-/* Generic UI (inputs/buttons/cards used by your apps) */
-.pwd-card {
-  border-radius: 0;
-  border: 2px solid rgba(255,255,255,0.20);
-  background: rgba(0, 0, 0, 0.18);
-}
-
-.pwd-muted {
-  color: var(--px-muted);
-  font-size: 11px;
-}
-
-.pwd-input,
-.pwd-textarea,
-.pwd-select {
-  border-radius: 0;
-  border: 2px solid rgba(255,255,255,0.25);
-  background: rgba(0, 0, 0, 0.22);
-  color: var(--px-text);
-}
-
-.pwd-button {
-  border-radius: 0;
-  border: 2px solid rgba(255,255,255,0.25);
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--px-text);
-  font-weight: 700;
-}
-
-.pwd-button:hover {
-  border-color: var(--px-border-accent);
-}
-.pwd-button:active {
-  transform: translate(1px, 1px);
-}
-
-.pwd-window,
-.pwd-window__content {
-  background: #141b2d !important;
-}
-
-/* Pixel icon images look crisp */
-.pwd-icon__img {
+.pwd-icon-image {
   width: 44px;
   height: 44px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+/* ================= Windows ================= */
+
+.pwd-window {
+  border-radius: 0;
+  background: var(--px-panel);
+  border: 2px solid var(--px-border);
+  box-shadow: var(--px-shadow);
+}
+
+.pwd-window.is-focused {
+  border-color: var(--px-accent);
+}
+
+.pwd-window-title-bar {
+  background: var(--px-panel-alt);
+  border-bottom: 1px solid var(--px-border);
+  padding: 10px;
+}
+
+.pwd-window-title-text {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pwd-window-control-btn {
+  border-radius: 0;
+  border: 1px solid var(--px-border);
+  background: #222a44;
+  font-weight: 800;
+}
+
+.pwd-window-control-btn:hover {
+  border-color: var(--px-accent);
+}
+
+.pwd-window-body {
+  padding: 10px;
+}
+
+/* App interiors (pixel theme) */
+.pwd-window-body {
+  background: var(--px-panel);
+}
+
+.pwd-input,
+.pwd-textarea,
+.pwd-select,
+.pwd-button {
+  background: var(--px-panel);
+  border-color: var(--px-border);
+}
+
+.chat-messages {
+  background: var(--px-panel);
+}
+
+/* =====================================================
+   PIXEL MODE – CLEAN OVERRIDES (MINIMAL)
+   ===================================================== */
+
+/* Window content: flat, no gradients */
+.pwd-window-body {
+  background: var(--px-panel);
+}
+
+/* Memory cards: simple pixel tiles */
+.pwd-window-body .memory-card {
+  background: var(--px-panel-alt);
+  border: 2px solid var(--px-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Remove the inner dot (it clashes with pixel style) */
+.pwd-window-body .memory-card::before {
+  display: none;
+}
+
+/* Focus = accent border, not glow */
+.pwd-window-body .memory-card:focus {
+  outline: none;
+  border-color: var(--px-accent);
+}
+
+/* Matched cards: flat + dim */
+.pwd-window-body .memory-card.is-matched {
+  opacity: 0.5;
+}
+
+/* Chat: flat panel, no rounding */
+.pwd-window-body .chat-messages {
+  background: var(--px-panel-alt);
+  border: 2px solid var(--px-border);
+  border-radius: 0;
 }

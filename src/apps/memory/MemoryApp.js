@@ -6,7 +6,7 @@ import './memory.css'
  * Memory game app (supports multiple instances).
  */
 export class MemoryApp {
-  constructor() {
+  constructor () {
     this.pairs = 8
     this.cards = createDeck(this.pairs)
 
@@ -28,7 +28,7 @@ export class MemoryApp {
   /**
    * @returns {HTMLElement}
    */
-  render() {
+  render () {
     this.movesEl = el('div', { class: 'pwd-muted' }, `Moves: ${this.moves}`)
 
     const header = el('div', { class: 'pwd-row-wrap' },
@@ -43,11 +43,11 @@ export class MemoryApp {
     return el('div', {}, header, el('div', { style: { height: '10px' } }), this.gridEl)
   }
 
-  #updateMoves() {
+  #updateMoves () {
     if (this.movesEl) this.movesEl.textContent = `Moves: ${this.moves}`
   }
 
-  #reset() {
+  #reset () {
     this.cards = createDeck(this.pairs)
     this.firstIndex = null
     this.locked = false
@@ -60,13 +60,13 @@ export class MemoryApp {
     this.#renderGrid()
   }
 
-  #renderGrid() {
+  #renderGrid () {
     if (!this.gridEl) return
     this.gridEl.replaceChildren()
 
     this.cards.forEach((card, i) => {
       const btn = el('button', {
-        class: `memory-card${card.matched ? ' is-matched' : ''}`,
+        class: `memory-card${card.flipped ? ' is-flipped' : ''}${card.matched ? ' is-matched' : ''}`,
         type: 'button',
         role: 'gridcell',
         tabindex: i === this.cursor ? '0' : '-1',
@@ -87,7 +87,7 @@ export class MemoryApp {
    * @param {KeyboardEvent} e
    * @param {number} index
    */
-  #onKey(e, index) {
+  #onKey (e, index) {
     const cols = 4
     const max = this.cards.length - 1
 
@@ -96,17 +96,13 @@ export class MemoryApp {
       this.#renderGrid()
     }
 
-    if (e.key === 'ArrowRight') { e.preventDefault(); moveFocus(index + 1) }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); moveFocus(index - 1) }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(index + cols) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); moveFocus(index - cols) }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.#flip(index) }
+    if (e.key === 'ArrowRight') { e.preventDefault(); moveFocus(index + 1) } else if (e.key === 'ArrowLeft') { e.preventDefault(); moveFocus(index - 1) } else if (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(index + cols) } else if (e.key === 'ArrowUp') { e.preventDefault(); moveFocus(index - cols) } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.#flip(index) }
   }
 
   /**
    * @param {number} index
    */
-  #flip(index) {
+  #flip (index) {
     if (this.locked) return
     const card = this.cards[index]
     if (card.matched || card.flipped) return

@@ -8,7 +8,7 @@ export class WindowManager {
    * @param {HTMLElement} desktopEl
    * @param {HTMLElement} windowsLayerEl
    */
-  constructor(desktopEl, windowsLayerEl) {
+  constructor (desktopEl, windowsLayerEl) {
     this.desktopEl = desktopEl
     this.windowsLayerEl = windowsLayerEl
 
@@ -24,7 +24,7 @@ export class WindowManager {
    * @param {{title: string, renderContent: () => HTMLElement, x?: number, y?: number, w?: number, h?: number}} opts
    * @returns {string} window id
    */
-  openWindow(opts) {
+  openWindow (opts) {
     const id = `w_${++this._idCounter}`
 
     const win = new Window({
@@ -54,7 +54,7 @@ export class WindowManager {
    * Close a window by id.
    * @param {string} id
    */
-  closeWindow(id) {
+  closeWindow (id) {
     const win = this.windows.get(id)
     if (!win) return
 
@@ -79,7 +79,7 @@ export class WindowManager {
    * Focus a window by id (brings to top).
    * @param {string} id
    */
-  focusWindow(id) {
+  focusWindow (id) {
     const win = this.windows.get(id)
     if (!win) return
 

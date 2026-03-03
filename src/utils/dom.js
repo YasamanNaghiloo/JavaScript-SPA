@@ -5,7 +5,7 @@
  * @param  {...(Node|string|number|false|null|undefined)} children
  * @returns {HTMLElement}
  */
-export function el(tag, props = {}, ...children) {
+export function el (tag, props = {}, ...children) {
   const node = document.createElement(tag)
 
   for (const [key, value] of Object.entries(props ?? {})) {

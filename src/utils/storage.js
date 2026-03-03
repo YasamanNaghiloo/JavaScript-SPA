@@ -5,7 +5,7 @@
  * @param {T} fallback
  * @returns {T}
  */
-export function readJson(key, fallback) {
+export function readJson (key, fallback) {
   try {
     const raw = localStorage.getItem(key)
     if (!raw) return fallback
@@ -20,6 +20,6 @@ export function readJson(key, fallback) {
  * @param {string} key
  * @param {any} value
  */
-export function writeJson(key, value) {
+export function writeJson (key, value) {
   localStorage.setItem(key, JSON.stringify(value))
 }

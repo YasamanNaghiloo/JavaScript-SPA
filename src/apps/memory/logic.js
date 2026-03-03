@@ -3,8 +3,8 @@
  * @param {number} pairs
  * @returns {{id:string, value:string, flipped:boolean, matched:boolean}[]}
  */
-export function createDeck(pairs = 8) {
-  const symbols = ['🍎','🍋','🍇','🍉','🍓','🍒','🥝','🍑','🍍','🥥','🥕','🌽','🍪','🍩','🍫','🍿']
+export function createDeck (pairs = 8) {
+  const symbols = ['🍎', '🍋', '🍇', '🍉', '🍓', '🍒', '🥝', '🍑', '🍍', '🥥', '🥕', '🌽', '🍪', '🍩', '🍫', '🍿']
   const chosen = symbols.slice(0, pairs)
   const cards = [...chosen, ...chosen].map((value, idx) => ({
     id: `c_${idx}_${value}`,

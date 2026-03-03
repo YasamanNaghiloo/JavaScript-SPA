@@ -9,7 +9,7 @@ import { ExtraApp } from '../apps/extra/ExtraApp.js'
  * Desktop shell: icons + windows layer.
  */
 export class Desktop {
-  constructor() {
+  constructor () {
     /** @type {HTMLElement | null} */
     this.root = null
     /** @type {WindowManager | null} */
@@ -19,7 +19,7 @@ export class Desktop {
   /**
    * @returns {HTMLElement}
    */
-  render() {
+  render () {
     const windowsLayer = el('div', { class: 'pwd-windows-layer' })
 
     const iconGrid = el('div', { class: 'pwd-icon-grid' },
@@ -56,7 +56,7 @@ export class Desktop {
    * @param {{label: string, iconSrc: string, onOpen: () => void}} cfg
    * @returns {HTMLElement}
    */
-  #icon(cfg) {
+  #icon (cfg) {
     const open = () => cfg.onOpen()
 
     return el('div', {
@@ -71,43 +71,41 @@ export class Desktop {
         }
       }
     },
-      el('div', { class: 'pwd-icon__glyph', 'aria-hidden': 'true' },
-        el('img', {
-          class: 'pwd-icon__img',
-          src: cfg.iconSrc,
-          alt: ''
-        })
-      ),
-      el('div', { class: 'pwd-icon__label' }, cfg.label)
+    el('div', { class: 'pwd-icon-glyph-box', 'aria-hidden': 'true' },
+      el('img', {
+        class: 'pwd-icon-image',
+        src: cfg.iconSrc,
+        alt: ''
+      })
+    ),
+    el('div', { class: 'pwd-icon-label-text' }, cfg.label)
     )
   }
 
-  #openMemory() {
+  #openMemory () {
     if (!this.wm) return
     const app = new MemoryApp()
     this.wm.openWindow({
       title: 'Memory',
       w: 560,
-      h: 600,          // ✅ bigger so all cards fit
+      h: 600, // ✅ bigger so all cards fit
       appId: 'memory',
       renderContent: () => app.render()
     })
   }
 
-
-  #openChat() {
+  #openChat () {
     if (!this.wm) return
     const app = new ChatApp()
     this.wm.openWindow({
       title: 'Chat',
       w: 560,
-      h: 560,   // ✅ increased so textarea is visible
+      h: 560, // ✅ increased so textarea is visible
       renderContent: () => app.render()
     })
   }
 
-
-  #openCalculator() {
+  #openCalculator () {
     if (!this.wm) return
     const app = new ExtraApp()
     this.wm.openWindow({
