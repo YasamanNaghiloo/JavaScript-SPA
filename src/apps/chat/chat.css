@@ -8,50 +8,13 @@
   gap: 10px;
 }
 
+/* Header / rows */
 .chat-header,
 .chat-channel,
 .chat-setup {
   flex: 0 0 auto;
 }
 
-.chat-messages {
-  flex: 1 1 auto;
-  min-height: 0;
-  /* important so it can shrink */
-  overflow: auto;
-  padding: 12px;
-  background: var(--panel);
-  border-radius: 10px;
-}
-
-/* Keep textarea + send always visible */
-.chat-composer {
-  flex: 0 0 auto;
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-}
-
-.chat-input {
-  min-height: 150px;
-  resize: vertical;
-  width: 100%;
-
-}
-
-.chat-send {
-  white-space: nowrap;
-}
-
-/* Small message styling */
-.chat-msg {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.chat-msg:last-child {
-  border-bottom: none;
-}
 /* Fix spacing for the header + channel rows */
 .chat-header,
 .chat-channel {
@@ -66,14 +29,68 @@
   min-width: 160px;
 }
 
-/* All chat buttons same style as Send */
+/* Messages box (3D like calculator) */
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* important so it can shrink */
+  overflow: auto;
+  padding: 12px;
+
+  background: var(--px-panel-alt, var(--panel-strong));
+  border: 2px solid var(--px-border, var(--border));
+  box-shadow: inset 2px 2px 0 rgb(0 0 0 / 0.18);
+}
+
+/* Keep textarea + send always visible */
+.chat-composer {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+/* Textarea (3D like calculator) */
+.chat-input {
+  min-height: 150px;
+  resize: vertical;
+  width: 100%;
+
+  background-color: #6b4e6b6e;
+  border: 2px solid var(--px-border, var(--border));
+  box-shadow: inset 1px 1px 0 rgb(0 0 0 / 0.18);
+  color: inherit;
+}
+
+/* Placeholder color */
+.chat-input::placeholder {
+  color: #ffffff63;
+  opacity: 1;
+}
+
+/* Send button */
+.chat-send {
+  white-space: nowrap;
+}
+
+/* Small message styling */
+.chat-msg {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--px-border, var(--border));
+}
+
+.chat-msg:last-child {
+  border-bottom: none;
+}
+
+/* All chat buttons same style */
 .chat-app .pwd-button {
-  background-color: rgb(255 255 255 / 0.16);
+  background-color: #f0ac82;
   color: white;
 }
 
 .chat-app .pwd-button:hover {
-  background-color: rgb(130, 130, 130);
+  background-color: #F3C6AA;
 }
 
 .chat-app .pwd-button:active {

@@ -81,10 +81,21 @@ export class MemoryApp {
         type: 'button',
         role: 'gridcell',
         tabindex: i === this.cursor ? '0' : '-1',
-        'aria-label': card.flipped || card.matched ? `Card ${i + 1}: ${card.value}` : `Card ${i + 1}: hidden`,
+        'aria-label': card.flipped || card.matched
+          ? `Card ${i + 1}: ${card.value}`
+          : `Card ${i + 1}: hidden`,
         onClick: () => this.#flip(i),
         onKeydown: (e) => this.#onKey(e, i)
-      }, (card.flipped || card.matched) ? card.value : '•')
+      },
+      (card.flipped || card.matched)
+        ? card.value
+        : el('img', {
+          src: '/icons/brain.png',
+          width: 50,
+          height: 50,
+          alt: 'card back'
+        })
+      )
 
       this.gridEl.append(btn)
     })

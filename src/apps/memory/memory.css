@@ -19,7 +19,7 @@
   cursor: pointer;
   user-select: none;
   font-size: 30px;
-  border-radius: 12px;
+
   background: var(--panel);
   border: 1px solid var(--border);
 
@@ -92,13 +92,13 @@
 
 /* Memory New Game button */
 .memory-app .pwd-button {
-  background-color: rgb(255 255 255 / 0.16);
+  background-color: #f0ac82;
   font-weight: 600;
   transition: background 120ms ease, transform 80ms ease;
 }
 
 .memory-app .pwd-button:hover {
-  background-color: rgb(130, 130, 130);
+  background-color: #F3C6AA;
 }
 
 .memory-app .pwd-button:active {

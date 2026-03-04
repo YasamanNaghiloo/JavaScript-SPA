@@ -1,12 +1,17 @@
 :root {
-  --bg: #0b1220;
-  --panel: rgb(255 255 255 / 0.08);
-  --panel-strong: rgb(255 255 255 / 0.12);
-  --border: rgb(255 255 255 / 0.16);
-  --text: rgb(255 255 255 / 0.92);
-  --muted: rgb(255 255 255 / 0.7);
-  --shadow: 0 16px 40px rgb(0 0 0 / 0.45);
-  --radius: 12px;
+  --bg: #8485BD;                 /* sky lavender */
+  --panel: rgb(155 116 164 / 0.35);   /* soft purple glass */
+  --panel-strong: rgb(155 116 164 / 0.55);
+  --border: rgb(240 163 194 / 0.35);  /* pink border */
+
+  --text: #F7F4FF;               /* star white text */
+  --muted: #E6A2B9;              /* soft pink muted text */
+
+  --shadow: 0 16px 40px rgb(0 0 0 / 0.35);
+  --radius: 14px;
+
+  /* accent color used by some components */
+  --px-accent: #F0A3C2;
 }
 
 * {
@@ -49,9 +54,9 @@ select {
   height: 100%;
   padding: 18px;
   overflow: hidden;
-  background-image: url("../assets/bliss.jpg");
+  background-image: url("../assets/bliss.gif");
   background-size: cover;
-  background-position: center;
+  background-position: top;
   background-repeat: no-repeat;
 }
 
@@ -84,7 +89,6 @@ select {
   padding: 10px 8px;
   gap: 8px;
   justify-items: center;
-  border-radius: 12px;
   cursor: default;
   transform: translateZ(0);
   transition: transform 120ms ease, background 120ms ease, box-shadow 120ms ease;
@@ -208,7 +212,7 @@ select {
   height: 26px;
   border-radius: 8px;
   border: 1px solid white !important;
-  background: #e5484d !important;
+  background: #f8ac7d !important;
   color: white !important;
   cursor: pointer;
   display: grid;
@@ -218,7 +222,7 @@ select {
 }
 
 .pwd-window-control-btn:hover {
-  background: #ff8185 !important;
+  background: #f3c6aa !important;
   /* lighter red on hover */
 }
 
