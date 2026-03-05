@@ -52,11 +52,11 @@
 
 /* Textarea (3D like calculator) */
 .chat-input {
-  min-height: 150px;
+  min-height: 100px;
   resize: vertical;
   width: 100%;
 
-  background-color: #6b4e6b6e;
+  background: var(--px-panel-alt, var(--panel-strong));
   border: 2px solid var(--px-border, var(--border));
   box-shadow: inset 1px 1px 0 rgb(0 0 0 / 0.18);
   color: inherit;
