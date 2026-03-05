@@ -100,15 +100,6 @@ body {
   border-color: var(--px-accent);
 }
 
-.pwd-window-body {
-  padding: 10px;
-}
-
-/* App interiors (pixel theme) */
-.pwd-window-body {
-  background: var(--px-panel);
-}
-
 .pwd-input,
 .pwd-textarea,
 .pwd-select,
@@ -125,10 +116,6 @@ body {
    PIXEL MODE – CLEAN OVERRIDES (MINIMAL)
    ===================================================== */
 
-/* Window content: flat, no gradients */
-.pwd-window-body {
-  background: var(--px-panel);
-}
 
 /* Memory cards: simple pixel tiles */
 .pwd-window-body .memory-card {
@@ -174,4 +161,29 @@ textarea:focus {
   outline: none;
   border: 2px solid #f0ac82;
   box-shadow: inset 2px 2px 0 rgba(0,0,0,0.2);
+}
+
+/* ===== Window body star texture (behind content) ===== */
+.pwd-window-body {
+  position: relative;
+  padding: 10px;
+  background: var(--px-panel);
+}
+
+/* stars layer BEHIND the app UI */
+.pwd-window-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/stars.gif") repeat;
+  background-size: 300px;
+  opacity: 0.20;          /* lower = less busy */
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ensure all app content is ABOVE the stars */
+.pwd-window-body > * {
+  position: relative;
+  z-index: 1;
 }
