@@ -1,3 +1,6 @@
+/**
+ * chat application module.
+ */
 import { el } from '../../utils/dom.js'
 import './chat.css'
 import { createChatSocket } from './socket.js'
@@ -6,9 +9,12 @@ import { getUsername, setUsername, getChannel, setChannel } from './storage.js'
 const API_KEY = 'eDBE76deU7L0H9mEBgxUKVR0VCnq0XBd'
 
 /**
- * Chat app (supports multiple instances).
+ * represents a chat application instance.
  */
 export class ChatApp {
+  /**
+   * Initializes the chat application state.
+   */
   constructor () {
     this.username = getUsername()
     this.channel = getChannel()
@@ -30,7 +36,8 @@ export class ChatApp {
   }
 
   /**
-   * @returns {HTMLElement}
+   * renders the chat application ui.
+   * @returns {HTMLElement} the chat app root element.
    */
   render () {
     this.statusEl = el('div', { class: 'pwd-muted' }, 'Disconnected')
@@ -40,13 +47,13 @@ export class ChatApp {
       this.statusEl
     )
 
-    // If no username yet: show a setup panel.
+    // if no username yet: show a setup panel.
     const setupPanel = this.username ? null : this.#renderUsernameSetup()
 
-    // Channel row + change username button
+    // channel row + change username button
     const channelRow = this.#renderChannelRow()
 
-    // ✅ No fixed height here — flex will handle it
+    // no fixed height here, flex will handle it
     this.messagesEl = el('div', { class: 'pwd-card chat-messages' })
     this.#renderMessages()
 
@@ -67,7 +74,7 @@ export class ChatApp {
       sendBtn
     )
 
-    // ✅ Root is a flex column, so composer stays visible
+    // root is a flex column, so composer stays visible
     this.root = el('div', { class: 'chat-app' },
       header,
       setupPanel,
@@ -76,12 +83,16 @@ export class ChatApp {
       composer
     )
 
-    // Connect automatically if we already have a username
+    // connect automatically if we already have a username
     if (this.username) this.#connect()
 
     return this.root
   }
 
+  /**
+   * renders the setup panel for choosing a username.
+   * @returns {HTMLElement} the username setup DOM element.
+   */
   #renderUsernameSetup () {
     const input = /** @type {HTMLInputElement} */ (el('input', {
       class: 'pwd-input',
@@ -97,7 +108,7 @@ export class ChatApp {
         this.username = name
         setUsername(name)
 
-        // Re-render and connect
+        // re render and connect
         this.root?.replaceChildren(this.render())
       }
     }, 'Save')
@@ -109,6 +120,10 @@ export class ChatApp {
     )
   }
 
+  /**
+   * renders the channel selection and username change controls.
+   * @returns {HTMLElement} the channel row DOM element.
+   */
   #renderChannelRow () {
     const channelInput = /** @type {HTMLInputElement} */ (el('input', {
       class: 'pwd-input',
@@ -149,6 +164,9 @@ export class ChatApp {
     )
   }
 
+  /**
+   * connects to the WebSocket server using the current username and channel.
+   */
   #connect () {
     if (this.client) return
     if (!this.username) return
@@ -166,6 +184,9 @@ export class ChatApp {
     })
   }
 
+  /**
+   * disconnects from the WebSocket server.
+   */
   #disconnect () {
     if (!this.client) return
     this.client.close()
@@ -173,10 +194,18 @@ export class ChatApp {
     this.#setStatus('Disconnected')
   }
 
+  /**
+   * updates the connection status text in the ui.
+   * @param {string} text - the status text to display.
+   */
   #setStatus (text) {
     if (this.statusEl) this.statusEl.textContent = text
   }
 
+  /**
+   * handles incoming WebSocket messages and updates the message list.
+   * @param {Object} msg - the message object received from the socket.
+   */
   #handleIncoming (msg) {
     this.messages.push({
       type: msg.type,
@@ -185,7 +214,7 @@ export class ChatApp {
       channel: msg.channel
     })
 
-    // Keep only the latest 20 since opening the chat window
+    // keep only the latest 20 since opening the chat window
     if (this.messages.length > 20) {
       this.messages = this.messages.slice(this.messages.length - 20)
     }
@@ -193,6 +222,9 @@ export class ChatApp {
     this.#renderMessages()
   }
 
+  /**
+   * renders the list of messages in the DOM and scrolls to the bottom.
+   */
   #renderMessages () {
     if (!this.messagesEl) return
 
@@ -217,14 +249,21 @@ export class ChatApp {
     this.messagesEl.scrollTop = this.messagesEl.scrollHeight
   }
 
+  /**
+   * handles keyboard events for the message input field.
+   * @param {KeyboardEvent} e - the keyboard event.
+   */
   #onInputKey (e) {
-    // Enter sends (Shift+Enter = new line)
+    // enter sends (Shift+Enter = new line)
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       this.#send()
     }
   }
 
+  /**
+   * sends the current input text to the WebSocket server and clears the input.
+   */
   #send () {
     if (!this.client || !this.inputEl) return
     const text = this.inputEl.value.trim()
