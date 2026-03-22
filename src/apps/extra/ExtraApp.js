@@ -1,9 +1,16 @@
+/**
+ * simple calculator application module.
+ */
 import { el } from '../../utils/dom.js'
 import './extra.css'
+
 /**
- * Simple calculator app (extra window application).
+ * represents a basic calculator application instance.
  */
 export class ExtraApp {
+  /**
+   * initializes the calculator application state.
+   */
   constructor () {
     /** @type {HTMLInputElement | null} */
     this.displayEl = null
@@ -16,7 +23,9 @@ export class ExtraApp {
   }
 
   /**
-   * @returns {HTMLElement}
+   * renders the calculator ui, including display, buttons, and keyboard hints.
+   *
+   * @returns {HTMLElement} The root element of the calculator.
    */
   render () {
     this.displayEl = /** @type {HTMLInputElement} */ (el('input', {
@@ -69,7 +78,8 @@ export class ExtraApp {
   }
 
   /**
-   * @param {KeyboardEvent} e
+   * handles keyboard input for the calculator.
+   * @param {KeyboardEvent} e - the keyboard event.
    */
   #onKey (e) {
     const k = e.key
@@ -91,7 +101,8 @@ export class ExtraApp {
   }
 
   /**
-   * @param {string} key
+   * processes a calculator button press or valid keyboard character.
+   * @param {string} key - the character or command pressed.
    */
   #press (key) {
     if (key === 'C') {
@@ -111,22 +122,28 @@ export class ExtraApp {
       return
     }
 
-    // Append allowed characters
+    // append allowed characters
     this.expr += key
     this.#update()
   }
 
+  /**
+   * updates the display input element to show the current expression.
+   */
   #update () {
     if (this.displayEl) this.displayEl.value = this.expr
   }
 
+  /**
+   * evaluates the current mathematical expression safely.
+   */
   #evaluate () {
     const safe = this.expr.trim()
 
     if (!safe) return
 
-    // Very small safety gate: only allow digits, operators, dot, spaces, parentheses
-    // This prevents injecting letters into Function().
+    // only allow digits, operators, dot, spaces, parentheses
+    // prevents injecting letters into Function().
     if (!/^[0-9+\-*/().\s]+$/.test(safe)) {
       this.expr = 'Error'
       this.#update()
@@ -140,7 +157,6 @@ export class ExtraApp {
       if (typeof result !== 'number' || Number.isNaN(result) || !Number.isFinite(result)) {
         this.expr = 'Error'
       } else {
-        // Keep it readable
         this.expr = String(Math.round(result * 1e10) / 1e10)
       }
     } catch {

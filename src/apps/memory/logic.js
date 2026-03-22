@@ -1,7 +1,12 @@
 /**
- * Create a simple memory deck.
- * @param {number} pairs
- * @returns {{id:string, value:string, flipped:boolean, matched:boolean}[]}
+ * Game logic module for the Memory application.
+ */
+
+/**
+ * Creates a shuffled deck of memory cards.
+ *
+ * @param {number} [pairs=8] - The number of card pairs to generate.
+ * @returns {{id: string, value: string, flipped: boolean, matched: boolean}[]} The shuffled array of card objects.
  */
 export function createDeck (pairs = 8) {
   const symbols = ['🍎', '🍋', '🍇', '🍉', '🍒', '🥝', '🍑', '🍍', '🥥', '🥕', '🌽', '🍪', '🍩', '🍫', '🍿']

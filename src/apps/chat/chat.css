@@ -1,22 +1,22 @@
-/* Chat layout: keep composer visible, messages area fills remaining space */
+/* chat layout*/
 .chat-app {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
 
-  /* important for flex + overflow */
+  /* flex + overflow */
   gap: 10px;
 }
 
-/* Header / rows */
+/* header / rows */
 .chat-header,
 .chat-channel,
 .chat-setup {
   flex: 0 0 auto;
 }
 
-/* Fix spacing for the header + channel rows */
+/* fix spacing */
 .chat-header,
 .chat-channel {
   display: flex;
@@ -25,12 +25,12 @@
   gap: 10px;
 }
 
-/* Optional: keep the channel input from getting too tiny */
+/* keep the channel input from getting too tiny */
 .chat-channel .pwd-input {
   min-width: 160px;
 }
 
-/* Messages box (3D like calculator) */
+/* 3D like calculator */
 .chat-messages {
   flex: 1 1 auto;
   min-height: 0;
@@ -43,7 +43,7 @@
   box-shadow: inset 2px 2px 0 rgb(0 0 0 / 0.18);
 }
 
-/* Keep textarea + send always visible */
+/* textarea + send always visible */
 .chat-composer {
   flex: 0 0 auto;
   display: flex;
@@ -51,7 +51,7 @@
   align-items: flex-end;
 }
 
-/* Textarea (3D like calculator) */
+/* Textarea */
 .chat-input {
   min-height: 100px;
   resize: vertical;
@@ -62,7 +62,7 @@
   color: inherit;
 }
 
-/* Placeholder color */
+/* placeholder color */
 .chat-input::placeholder {
   color: #ffffff63;
   opacity: 1;
@@ -83,7 +83,7 @@
   border-bottom: none;
 }
 
-/* All chat buttons same style */
+/* chat buttons same style */
 .chat-app .pwd-button {
   background-color: #f0ac82;
   color: white;

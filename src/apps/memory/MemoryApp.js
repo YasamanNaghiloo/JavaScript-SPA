@@ -1,11 +1,17 @@
+/**
+ * memory game application module.
+ */
 import { el } from '../../utils/dom.js'
 import { createDeck } from './logic.js'
 import './memory.css'
 
 /**
- * Memory game app (supports multiple instances).
+ * represents a memory game application instance.
  */
 export class MemoryApp {
+  /**
+   * initializes the memory game state and generates the initial deck.
+   */
   constructor () {
     this.pairs = 8
     this.cards = createDeck(this.pairs)
@@ -13,12 +19,12 @@ export class MemoryApp {
     this.firstIndex = null
     this.locked = false
 
-    // Move counter (1 move = when second card in a pair is flipped)
+    // move counter (1 move = when second card in a pair is flipped)
     this.moves = 0
     /** @type {HTMLElement | null} */
     this.movesEl = null
 
-    // Keyboard accessibility: keep a "cursor" index.
+    // keyboard accessibility: keep a "cursor" index.
     this.cursor = 0
 
     /** @type {HTMLElement | null} */
@@ -26,7 +32,8 @@ export class MemoryApp {
   }
 
   /**
-   * @returns {HTMLElement}
+   * renders the memory game ui, including the header, grid, and controls.
+   * @returns {HTMLElement} the root element of the memory game.
    */
   render () {
     this.movesEl = el('div', { class: 'pwd-muted' }, `Moves: ${this.moves}`)
@@ -53,7 +60,7 @@ export class MemoryApp {
       controls
     )
 
-    // Focus a card after the app is actually mounted in the DOM (no mouse click needed)
+    // focus a card after the app is actually mounted in the DOM
     requestAnimationFrame(() => {
       requestAnimationFrame(() => this.#focusCursor())
     })
@@ -61,10 +68,16 @@ export class MemoryApp {
     return root
   }
 
+  /**
+   * updates the move counter text in the UI.
+   */
   #updateMoves () {
     if (this.movesEl) this.movesEl.textContent = `Moves: ${this.moves}`
   }
 
+  /**
+   * resets the game state, move counter, and generates a new deck of cards.
+   */
   #reset () {
     this.cards = createDeck(this.pairs)
     this.firstIndex = null
@@ -79,6 +92,9 @@ export class MemoryApp {
     this.#focusCursor()
   }
 
+  /**
+   * sets DOM focus to the currently selected card based on the cursor index.
+   */
   #focusCursor () {
     if (!this.gridEl) return
     const btns = this.gridEl.querySelectorAll('button')
@@ -86,6 +102,9 @@ export class MemoryApp {
     if (focusEl) focusEl.focus()
   }
 
+  /**
+   * renders the grid of memory cards and updates their visual state.
+   */
   #renderGrid () {
     if (!this.gridEl) return
     this.gridEl.replaceChildren()
@@ -115,7 +134,7 @@ export class MemoryApp {
       this.gridEl.append(btn)
     })
 
-    // Keep focus on the cursor card after re-render (keyboard play stays smooth)
+    // focus on the cursor card after re-render
     this.#focusCursor()
   }
 
@@ -124,7 +143,7 @@ export class MemoryApp {
    * @param {number} index
    */
   #onKey (e, index) {
-    // New game shortcut (works while focus is on any card)
+    // new game shortcut
     if (e.key === 'n' || e.key === 'N' || e.key === 'r' || e.key === 'R') {
       e.preventDefault()
       this.#reset()
@@ -158,7 +177,8 @@ export class MemoryApp {
   }
 
   /**
-   * @param {number} index
+   * flips a card at the given index and evaluates it for a match.
+   * @param {number} index - the index of the card to flip.
    */
   #flip (index) {
     if (this.locked) return

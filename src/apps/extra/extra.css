@@ -1,12 +1,9 @@
-/* Cleaner calculator (no JS changes needed) */
-
-/* The root you create has inline display:grid; gap:10px
-   so just make it breathe a bit */
+/* breathing room */
 [tabindex="0"] {
   padding: 12px;
 }
 
-/* Display (your input uses class pwd-input) */
+/* input field */
 [tabindex="0"] .pwd-input {
   width: 100%;
   padding: 12px 14px;
@@ -15,7 +12,7 @@
   font-size: 20px;
 }
 
-/* Buttons inside the grid */
+/* buttons inside the grid */
 [tabindex="0"] .pwd-button {
   height: 44px;
   background: var(--px-panel, var(--panel));
@@ -31,7 +28,7 @@
   transform: translateY(1px);
 }
 
-/* Hint text */
+/* hint text */
 [tabindex="0"] .pwd-muted {
   font-size: 12px;
   opacity: 0.8;
@@ -39,6 +36,6 @@
 }
 
 [tabindex="0"] .pwd-input::placeholder {
-  color: #ffffff63;   /* light readable color */
+  color: #ffffff63;   /* readable color */
   opacity: 1;
 }
