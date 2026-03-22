@@ -1,12 +1,17 @@
+/**
+ * window manager module.
+ * handles the lifecycle, stacking (z-index), and focus states of desktop windows.
+ */
 import { Window } from './Window.js'
 
 /**
- * Manages all windows: open/close/focus/z-index.
+ * manages all windows: open/close/focus/z-index.
  */
 export class WindowManager {
   /**
-   * @param {HTMLElement} desktopEl
-   * @param {HTMLElement} windowsLayerEl
+   * initializes the window manager.
+   * @param {HTMLElement} desktopEl - the main desktop container used for bounds calculations.
+   * @param {HTMLElement} windowsLayerEl - the DOM layer where window elements are appended.
    */
   constructor (desktopEl, windowsLayerEl) {
     this.desktopEl = desktopEl
@@ -20,9 +25,17 @@ export class WindowManager {
   }
 
   /**
-   * Open a new window.
-   * @param {{title: string, renderContent: () => HTMLElement, x?: number, y?: number, w?: number, h?: number}} opts
-   * @returns {string} window id
+   * opens a new window and adds it to the desktop.
+   * applies a mild cascade effect so multiple windows don't overlap perfectly.
+   *
+   * @param {object} opts - configuration options for the new window.
+   * @param {string} opts.title - the title of the window.
+   * @param {() => HTMLElement} opts.renderContent - function that returns the DOM content of the window.
+   * @param {number} [opts.x] - optional starting X coordinate.
+   * @param {number} [opts.y] - optional starting Y coordinate.
+   * @param {number} [opts.w] - optional starting width.
+   * @param {number} [opts.h] - optional starting height.
+   * @returns {string} the unique ID of the newly opened window.
    */
   openWindow (opts) {
     const id = `w_${++this._idCounter}`
@@ -36,7 +49,7 @@ export class WindowManager {
       onRequestFocus: (winId) => this.focusWindow(winId)
     })
 
-    // Mild “cascade” positioning so multiple windows don’t overlap perfectly
+    // mild cascade positioning so multiple windows don’t overlap perfectly
     const x = typeof opts.x === 'number' ? opts.x : 70 + (this._idCounter * 18) % 240
     const y = typeof opts.y === 'number' ? opts.y : 60 + (this._idCounter * 16) % 200
     win.setGeometry({ x, y, w: opts.w ?? 420, h: opts.h ?? 320 })
@@ -51,8 +64,10 @@ export class WindowManager {
   }
 
   /**
-   * Close a window by id.
-   * @param {string} id
+   * closes a window by its unique ID and removes it from the DOM.
+   * automatically brings the next topmost window into focus.
+   *
+   * @param {string} id - the unique identifier of the window to close.
    */
   closeWindow (id) {
     const win = this.windows.get(id)
@@ -63,7 +78,7 @@ export class WindowManager {
     }
     this.windows.delete(id)
 
-    // Focus top-most remaining window (optional nice behavior)
+    // focus top-most remaining window
     let topId = null
     let topZ = -Infinity
     for (const [wid, w] of this.windows.entries()) {
@@ -76,8 +91,9 @@ export class WindowManager {
   }
 
   /**
-   * Focus a window by id (brings to top).
-   * @param {string} id
+   * brings a window to the front and sets it as the active focused window.
+   *
+   * @param {string} id - the unique identifier of the window to focus.
    */
   focusWindow (id) {
     const win = this.windows.get(id)

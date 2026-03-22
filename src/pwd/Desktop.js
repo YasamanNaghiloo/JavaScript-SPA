@@ -1,6 +1,9 @@
+/**
+ * desktop environment module.
+ * manages the main workspace, desktop icons, and window spawning.
+ */
 import { el } from '../utils/dom.js'
 import { WindowManager } from './WindowManager.js'
-
 import { MemoryApp } from '../apps/memory/MemoryApp.js'
 import { ChatApp } from '../apps/chat/ChatApp.js'
 import { ExtraApp } from '../apps/extra/ExtraApp.js'
@@ -9,6 +12,9 @@ import { ExtraApp } from '../apps/extra/ExtraApp.js'
  * Desktop shell: icons + windows layer.
  */
 export class Desktop {
+  /**
+   * initializes the desktop state and window manager reference.
+   */
   constructor () {
     /** @type {HTMLElement | null} */
     this.root = null
@@ -17,7 +23,8 @@ export class Desktop {
   }
 
   /**
-   * @returns {HTMLElement}
+   * renders the desktop ui, including the icon grid and the layer where windows live.
+   * @returns {HTMLElement} the root element of the desktop.
    */
   render () {
     const windowsLayer = el('div', { class: 'pwd-windows-layer' })
@@ -49,12 +56,12 @@ export class Desktop {
   }
 
   /**
-   * Desktop icon.
-   * Double-click opens the app.
-   * Keyboard Enter/Space opens for accessibility.
+   * desktop icon.
+   * double-click opens the app.
+   * keyboard Enter/Space opens for accessibility.
    *
-   * @param {{label: string, iconSrc: string, onOpen: () => void}} cfg
-   * @returns {HTMLElement}
+* @param {{label: string, iconSrc: string, onOpen: () => void}} cfg - the configuration for the icon.
+   * @returns {HTMLElement} the constructed icon DOM element.
    */
   #icon (cfg) {
     const open = () => cfg.onOpen()
@@ -82,6 +89,9 @@ export class Desktop {
     )
   }
 
+  /**
+   * opens a new instance of the memory game inside a window.
+   */
   #openMemory () {
     if (!this.wm) return
     const app = new MemoryApp()
@@ -94,6 +104,9 @@ export class Desktop {
     })
   }
 
+  /**
+   * opens a new instance of the Chat application inside a window.
+   */
   #openChat () {
     if (!this.wm) return
     const app = new ChatApp()
@@ -105,6 +118,9 @@ export class Desktop {
     })
   }
 
+  /**
+   * opens a new instance of the Calculator application inside a window.
+   */
   #openCalculator () {
     if (!this.wm) return
     const app = new ExtraApp()

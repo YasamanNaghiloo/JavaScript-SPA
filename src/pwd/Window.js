@@ -1,17 +1,23 @@
+/**
+ * desktop window module.
+ * provides a draggable, resizable container for applications.
+ */
 import { el } from '../utils/dom.js'
 
 /**
- * A draggable + resizable desktop window.
+ * draggable + resizable desktop window.
  */
 export class Window {
-  /**
-   * @param {object} opts
-   * @param {string} opts.id
-   * @param {string} opts.title
-   * @param {HTMLElement} opts.desktopEl
-   * @param {() => HTMLElement} opts.renderContent
-   * @param {(id: string) => void} opts.onRequestClose
-   * @param {(id: string) => void} opts.onRequestFocus
+/**
+   * initializes the window state, geometry, and event handlers.
+   *
+   * @param {object} opts - configuration options for the window.
+   * @param {string} opts.id - the unique identifier for this window.
+   * @param {string} opts.title - the text displayed in the titlebar.
+   * @param {HTMLElement} opts.desktopEl - the reference to the main desktop area for bounding calculations.
+   * @param {() => HTMLElement} opts.renderContent - a function that returns the inner content of the window.
+   * @param {(id: string) => void} opts.onRequestClose - callback triggered when the close button is clicked.
+   * @param {(id: string) => void} opts.onRequestFocus - callback triggered when the window needs to be brought to the front.
    */
   constructor ({ id, title, desktopEl, renderContent, onRequestClose, onRequestFocus }) {
     this.id = id
@@ -56,7 +62,8 @@ export class Window {
   }
 
   /**
-   * @param {{x?: number, y?: number, w?: number, h?: number}} patch
+   * updates the window's dimensions and position safely.
+   * @param {{x?: number, y?: number, w?: number, h?: number}} patch - the new geometric values to apply.
    */
   setGeometry (patch) {
     if (typeof patch.x === 'number') this.pos.x = patch.x
@@ -67,7 +74,8 @@ export class Window {
   }
 
   /**
-   * @param {number} z
+   * updates the vertical stacking order of the window.
+   * @param {number} z - the new z-index value.
    */
   setZIndex (z) {
     this.zIndex = z
@@ -75,7 +83,8 @@ export class Window {
   }
 
   /**
-   * @param {boolean} focused
+   * toggles the visual focus state of the window.
+   * @param {boolean} focused - whether the window currently has focus.
    */
   setFocused (focused) {
     this.focused = focused
@@ -84,7 +93,8 @@ export class Window {
   }
 
   /**
-   * @returns {HTMLElement}
+   * renders the complete window UI, including titlebar, content, and resize handles.
+   * @returns {HTMLElement} the root element of the window.
    */
   render () {
     const closeBtn = el('button', {
@@ -92,7 +102,7 @@ export class Window {
       type: 'button',
       title: 'Close window',
 
-      // Stop drag/resize from starting when pressing the close button
+      // stop drag/resize from starting when pressing the close button
       onPointerdown: (e) => {
         e.preventDefault()
         e.stopPropagation()
@@ -127,7 +137,7 @@ export class Window {
     this.root = root
     this.titlebar = titlebar
 
-    // Add resize handles (8 directions)
+    // add resize handles (8 directions)
     for (const dir of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) {
       root.append(this.#createResizeHandle(dir))
     }
@@ -138,6 +148,11 @@ export class Window {
     return root
   }
 
+  /**
+   * creates a resize handle element for a specific direction.
+   * @param {string} dir - the cardinal direction (e.g., 'nw', 'e', 's').
+   * @returns {HTMLElement} the resize handle DOM element.
+   */
   #createResizeHandle (dir) {
     return el('div', {
       class: `pwd-resize-handle ${dir}`,
@@ -146,6 +161,9 @@ export class Window {
     })
   }
 
+  /**
+   * applies the current geometry data directly to the DOM element's inline styles.
+   */
   #applyStyle () {
     if (!this.root) return
     this.root.style.left = `${this.pos.x}px`
@@ -155,10 +173,10 @@ export class Window {
   }
 
   /**
-   * Clamp window inside desktop bounds (used for dragging).
-   * @param {number} x
-   * @param {number} y
-   * @returns {{x:number,y:number}}
+   * clamps the window's position to ensure it remains inside the desktop boundaries.
+   * @param {number} x - the target X coordinate.
+   * @param {number} y - the target Y coordinate.
+   * @returns {{x: number, y: number}} the clamped coordinates.
    */
   #clampToDesktop (x, y) {
     const deskW = this.desktopEl.clientWidth
@@ -179,8 +197,8 @@ export class Window {
   }
 
   /**
-   * Start dragging from titlebar.
-   * @param {PointerEvent} e
+   * initiates the dragging process when the titlebar is clicked.
+   * @param {PointerEvent} e - the pointer down event.
    */
   #onPointerDown (e) {
     if (e.button !== 0) return
@@ -207,8 +225,8 @@ export class Window {
   }
 
   /**
-   * Drag move.
-   * @param {PointerEvent} e
+   * handles the active dragging movement and updates window geometry.
+   * @param {PointerEvent} e - the pointer move event.
    */
   #onPointerMove (e) {
     if (!this.drag.active) return
@@ -222,10 +240,10 @@ export class Window {
   }
 
   /**
-   * Drag end.
-   * @param {PointerEvent} e
-   * @param {(e: PointerEvent) => void} moveHandler
-   * @param {(e: PointerEvent) => void} upHandler
+   * concludes the dragging process and cleans up event listeners.
+   * @param {PointerEvent} e - the pointer up event.
+   * @param {(e: PointerEvent) => void} moveHandler - the move listener to remove.
+   * @param {(e: PointerEvent) => void} upHandler - the up listener to remove.
    */
   #onPointerUp (e, moveHandler, upHandler) {
     this.drag.active = false
@@ -234,9 +252,9 @@ export class Window {
   }
 
   /**
-   * Start resizing.
-   * @param {PointerEvent} e
-   * @param {string} dir
+   * initiates the window resizing process when a handle is clicked.
+   * @param {PointerEvent} e - the pointer down event.
+   * @param {string} dir - the direction of the handle being pulled.
    */
   #onResizePointerDown (e, dir) {
     if (e.button !== 0) return
@@ -267,8 +285,8 @@ export class Window {
   }
 
   /**
-   * Resize move.
-   * @param {PointerEvent} e
+   * handles the active resizing movement, ensuring the window stays within bounds and minimum size constraints.
+   * @param {PointerEvent} e - the pointer move event.
    */
   #onResizePointerMove (e) {
     if (!this.resize.active) return
@@ -284,21 +302,21 @@ export class Window {
 
     const dir = this.resize.dir
 
-    // Horizontal
+    // horizontal
     if (dir.includes('e')) w = this.resize.originW + dx
     if (dir.includes('w')) {
       w = this.resize.originW - dx
       x = this.resize.originX + dx
     }
 
-    // Vertical
+    // vertical
     if (dir.includes('s')) h = this.resize.originH + dy
     if (dir.includes('n')) {
       h = this.resize.originH - dy
       y = this.resize.originY + dy
     }
 
-    // Minimum size
+    // minimum size
     const minW = this.minSize.w
     const minH = this.minSize.h
 
@@ -311,15 +329,15 @@ export class Window {
       h = minH
     }
 
-    // Desktop bounds
+    // desktop bounds
     const deskW = this.desktopEl.clientWidth
     const deskH = this.desktopEl.clientHeight
 
-    // Clamp position
+    // clamp position
     x = Math.min(Math.max(0, x), Math.max(0, deskW - w))
     y = Math.min(Math.max(0, y), Math.max(0, deskH - h))
 
-    // Clamp size so it doesn't overflow desktop
+    // clamp size so it doesn't overflow desktop
     w = Math.min(w, deskW - x)
     h = Math.min(h, deskH - y)
 
@@ -332,10 +350,10 @@ export class Window {
   }
 
   /**
-   * Resize end.
-   * @param {PointerEvent} e
-   * @param {(e: PointerEvent) => void} moveHandler
-   * @param {(e: PointerEvent) => void} upHandler
+   * concludes the resizing process and cleans up event listeners.
+   * @param {PointerEvent} e - the pointer up event.
+   * @param {(e: PointerEvent) => void} moveHandler - the move listener to remove.
+   * @param {(e: PointerEvent) => void} upHandler - the up listener to remove.
    */
   #onResizePointerUp (e, moveHandler, upHandler) {
     this.resize.active = false
