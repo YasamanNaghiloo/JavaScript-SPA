@@ -6,6 +6,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
+  flex: 1;
 }
 
 /* ===============================
@@ -19,10 +20,8 @@
   cursor: pointer;
   user-select: none;
   font-size: 30px;
-
   background: var(--panel);
   border: 1px solid var(--border);
-
   transition:
     transform 120ms ease,
     box-shadow 120ms ease,
@@ -30,29 +29,29 @@
     border-color 120ms ease;
 }
 
-/* Strong hover effect */
-.memory-card:hover:not(.is-matched) {
-  border-color: #63b3ed;
-  background: rgba(99, 179, 237, 0.15);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
-}
-
 /* Strong keyboard focus */
 .memory-card:focus-visible {
   outline: 3px solid #63b3ed;
   outline-offset: 3px;
   border-color: #63b3ed;
-  background: rgba(99, 179, 237, 0.18);
+  background: rgb(99, 179, 237, 0.18);
   transform: translateY(-3px);
   box-shadow:
-    0 0 0 4px rgba(99, 179, 237, 0.25),
-    0 12px 24px rgba(0, 0, 0, 0.35);
+    0 0 0 4px rgb(99, 179, 237, 0.25),
+    0 12px 24px rgb(0, 0, 0, 0.35);
+}
+
+/* Strong hover effect */
+.memory-card:hover:not(.is-matched) {
+  border-color: #63b3ed;
+  background: rgb(99, 179, 237, 0.15);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgb(0, 0, 0, 0.35);
 }
 
 /* Flipped card */
 .memory-card.is-flipped {
-  background: rgba(99, 179, 237, 0.18);
+  background: rgb(99, 179, 237, 0.18);
 }
 
 /* Matched card */
@@ -74,16 +73,12 @@
   gap: 12px;
 }
 
-/* Let board fill space */
-.memory-grid {
-  flex: 1;
-}
-
 /* Bottom controls */
 .memory-controls {
   margin-top: auto;
   display: flex;
   justify-content: center;
+
   /* change to center if desired */
   height: 40px;
   padding-bottom: 10px;

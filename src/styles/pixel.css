@@ -4,11 +4,9 @@
   --px-panel-alt: #6E5582; /* darker purple title bar */
   --px-border: #E6A2B9;    /* pink border */
   --px-accent: #F0A3C2;    /* pink highlight */
-
   --px-text: #F7F4FF;      /* star white text */
   --px-muted: #D08DA9;
-
-  --px-shadow: 10px 10px 0 rgba(0,0,0,0.35);
+  --px-shadow: 10px 10px 0 rgb(0,0,0,0.35);
 }
 
 body {
@@ -40,6 +38,11 @@ body {
 .pwd-icon {
   border-radius: 0;
   outline: 1px solid transparent;
+  width: 120px;
+  padding: 12px 8px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
 }
 
 .pwd-icon:hover {
@@ -51,16 +54,23 @@ body {
   border-radius: 0;
   border: 2px solid rgb(255 255 255 / 0.25);
   background: rgb(0 0 0 / 0.18);
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
 }
 
 .pwd-icon-label-text {
-  font-size: 11px;
+  font-size: 12px;
   text-shadow: none;
+  text-align: center;
+  font-weight:bolder;
+  line-height: 1.1;
 }
 
 .pwd-icon-image {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -160,7 +170,7 @@ input:focus,
 textarea:focus {
   outline: none;
   border: 2px solid #f0ac82;
-  box-shadow: inset 2px 2px 0 rgba(0,0,0,0.2);
+  box-shadow: inset 2px 2px 0 rgb(0,0,0,0.2);
 }
 
 /* ===== Window body star texture (behind content) ===== */

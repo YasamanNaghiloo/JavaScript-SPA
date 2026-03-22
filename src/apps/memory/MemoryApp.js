@@ -32,7 +32,7 @@ export class MemoryApp {
     this.movesEl = el('div', { class: 'pwd-muted' }, `Moves: ${this.moves}`)
 
     const header = el('div', { class: 'pwd-row-wrap' },
-      el('div', { class: 'pwd-muted' }, 'Keyboard: arrows to move, Enter/Space to flip.'),
+      el('div', { class: 'pwd-muted' }, 'Keyboard: arrows to move, Enter/Space to flip. N/R = new game.'),
       this.movesEl
     )
 
@@ -47,11 +47,18 @@ export class MemoryApp {
 
     const controls = el('div', { class: 'memory-controls' }, newGameBtn)
 
-    return el('div', { class: 'memory-app' },
+    const root = el('div', { class: 'memory-app' },
       header,
       this.gridEl,
       controls
     )
+
+    // Focus a card after the app is actually mounted in the DOM (no mouse click needed)
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => this.#focusCursor())
+    })
+
+    return root
   }
 
   #updateMoves () {
@@ -69,6 +76,14 @@ export class MemoryApp {
     this.#updateMoves()
 
     this.#renderGrid()
+    this.#focusCursor()
+  }
+
+  #focusCursor () {
+    if (!this.gridEl) return
+    const btns = this.gridEl.querySelectorAll('button')
+    const focusEl = btns[this.cursor]
+    if (focusEl) focusEl.focus()
   }
 
   #renderGrid () {
@@ -100,9 +115,8 @@ export class MemoryApp {
       this.gridEl.append(btn)
     })
 
-    // Ensure cursor card gets focus after re-render (nice for keyboard play)
-    const focusEl = this.gridEl.querySelectorAll('button')[this.cursor]
-    if (focusEl) focusEl.focus()
+    // Keep focus on the cursor card after re-render (keyboard play stays smooth)
+    this.#focusCursor()
   }
 
   /**
@@ -110,6 +124,13 @@ export class MemoryApp {
    * @param {number} index
    */
   #onKey (e, index) {
+    // New game shortcut (works while focus is on any card)
+    if (e.key === 'n' || e.key === 'N' || e.key === 'r' || e.key === 'R') {
+      e.preventDefault()
+      this.#reset()
+      return
+    }
+
     const cols = 4
     const max = this.cards.length - 1
 

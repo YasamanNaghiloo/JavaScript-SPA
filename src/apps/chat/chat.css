@@ -4,6 +4,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
+
   /* important for flex + overflow */
   gap: 10px;
 }
@@ -33,10 +34,10 @@
 .chat-messages {
   flex: 1 1 auto;
   min-height: 0;
+
   /* important so it can shrink */
   overflow: auto;
   padding: 12px;
-
   background: var(--px-panel-alt, var(--panel-strong));
   border: 2px solid var(--px-border, var(--border));
   box-shadow: inset 2px 2px 0 rgb(0 0 0 / 0.18);
@@ -55,7 +56,6 @@
   min-height: 100px;
   resize: vertical;
   width: 100%;
-
   background: var(--px-panel-alt, var(--panel-strong));
   border: 2px solid var(--px-border, var(--border));
   box-shadow: inset 1px 1px 0 rgb(0 0 0 / 0.18);

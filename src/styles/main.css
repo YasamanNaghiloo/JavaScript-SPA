@@ -3,14 +3,10 @@
   --panel: rgb(155 116 164 / 0.35);   /* soft purple glass */
   --panel-strong: rgb(155 116 164 / 0.55);
   --border: rgb(240 163 194 / 0.35);  /* pink border */
-
   --text: #F7F4FF;               /* star white text */
   --muted: #E6A2B9;              /* soft pink muted text */
-
   --shadow: 0 16px 40px rgb(0 0 0 / 0.35);
   --radius: 14px;
-
-  /* accent color used by some components */
   --px-accent: #F0A3C2;
 }
 
@@ -133,8 +129,8 @@ select {
   position: absolute;
   display: grid;
   grid-template-rows: 42px 1fr;
-  min-width: 280px;
-  min-height: 200px;
+  min-width: 350px;
+  min-height: 450px;
   width: 420px;
   height: 320px;
   background: #1e2438;
@@ -143,15 +139,11 @@ select {
   box-shadow: var(--shadow);
   overflow: hidden;
   pointer-events: auto;
-  border: 1px solid rgb(255 255 255 / 0.22);
-
 }
 
 .pwd-window.is-focused {
   background: #252c45;
   border-color: rgb(255 255 255 / 0.4);
-  border-color: rgb(255 255 255 / 0.34);
-
 }
 
 .pwd-window-title-bar {
@@ -160,12 +152,9 @@ select {
   gap: 10px;
   align-items: center;
   padding: 8px 12px;
-
   cursor: grab;
   user-select: none;
   touch-action: none;
-
-  /* nicer "window chrome" */
   background: linear-gradient(
     to bottom,
     rgb(255 255 255 / 0.10),
@@ -175,8 +164,6 @@ select {
 
   /* subtle glass */
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-
   opacity: 0.75;
   transition: opacity 120ms ease;
 }
@@ -193,7 +180,6 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.2px;
@@ -223,6 +209,7 @@ select {
 
 .pwd-window-control-btn:hover {
   background: #f3c6aa !important;
+
   /* lighter red on hover */
 }
 
@@ -236,6 +223,7 @@ select {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }
 
 
