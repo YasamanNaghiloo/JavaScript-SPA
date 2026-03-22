@@ -42,7 +42,7 @@ select {
   height: 100%;
 }
 
-/* ================= Desktop ================= */
+/* Desktop */
 
 .pwd-desktop {
   position: relative;
@@ -64,7 +64,7 @@ select {
   pointer-events: none;
 }
 
-/* ================= Icons ================= */
+/* Icons */
 
 .pwd-icon-grid {
   position: absolute;
@@ -116,7 +116,7 @@ select {
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
 }
 
-/* ================= Windows ================= */
+/* Windows */
 
 .pwd-windows-layer {
   position: absolute;
@@ -227,7 +227,7 @@ select {
 }
 
 
-/* ================= Resize Handles ================= */
+/* resize handles */
 
 .pwd-resize-handle {
   position: absolute;

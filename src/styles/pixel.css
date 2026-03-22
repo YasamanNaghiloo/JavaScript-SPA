@@ -17,7 +17,7 @@ body {
   image-rendering: pixelated;
 }
 
-/* ================= Desktop Overlay ================= */
+/* Desktop Overlay */
 
 .pwd-desktop::before {
   background:
@@ -33,7 +33,7 @@ body {
     rgb(0 0 0 / 0.12);
 }
 
-/* ================= Icons ================= */
+/* Icons */
 
 .pwd-icon {
   border-radius: 0;
@@ -75,7 +75,7 @@ body {
   image-rendering: crisp-edges;
 }
 
-/* ================= Windows ================= */
+/* Windows */
 
 .pwd-window {
   border-radius: 0;
@@ -122,12 +122,10 @@ body {
   background: var(--px-panel);
 }
 
-/* =====================================================
-   PIXEL MODE – CLEAN OVERRIDES (MINIMAL)
-   ===================================================== */
+/* pixel mode */
 
 
-/* Memory cards: simple pixel tiles */
+/* memory cards: simple pixel tiles */
 .pwd-window-body .memory-card {
   background: var(--px-panel-alt);
   border: 2px solid var(--px-border);
@@ -135,23 +133,23 @@ body {
   box-shadow: none;
 }
 
-/* Remove the inner dot (it clashes with pixel style) */
+/* remove the inner dot */
 .pwd-window-body .memory-card::before {
   display: none;
 }
 
-/* Focus = accent border, not glow */
+/* focus = accent border, not glow */
 .pwd-window-body .memory-card:focus {
   outline: none;
   border-color: var(--px-accent);
 }
 
-/* Matched cards: flat + dim */
+/* matched cards: flat + dim */
 .pwd-window-body .memory-card.is-matched {
   opacity: 0.5;
 }
 
-/* Chat: flat panel, no rounding */
+/* chat: flat panel, no rounding */
 .pwd-window-body .chat-messages {
   background: var(--px-panel-alt);
   border: 2px solid var(--px-border);
@@ -173,14 +171,14 @@ textarea:focus {
   box-shadow: inset 2px 2px 0 rgb(0,0,0,0.2);
 }
 
-/* ===== Window body star texture (behind content) ===== */
+/* window body star texture */
 .pwd-window-body {
   position: relative;
   padding: 10px;
   background: var(--px-panel);
 }
 
-/* stars layer BEHIND the app UI */
+/* stars layer behind the app ui */
 .pwd-window-body::before {
   content: "";
   position: absolute;

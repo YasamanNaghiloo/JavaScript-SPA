@@ -1,9 +1,15 @@
 /**
- * Create a DOM element quickly.
- * @param {string} tag
- * @param {Record<string, any>} [props]
- * @param  {...(Node|string|number|false|null|undefined)} children
- * @returns {HTMLElement}
+ * DOM utility module.
+ * provides helper functions for creating and manipulating DOM elements.
+ */
+
+/**
+ * creates a DOM element quickly with attributes, event listeners, and children.
+ *
+ * @param {string} tag - the HTML tag name of the element to create.
+ * @param {Record<string, any>} [props={}] - an object containing attributes, styles, and event listeners.
+ * @param {...(Node|string|number|false|null|undefined)} children - the child elements or text nodes to append.
+ * @returns {HTMLElement} the constructed DOM element.
  */
 export function el (tag, props = {}, ...children) {
   const node = document.createElement(tag)

@@ -1,3 +1,7 @@
+/**
+ * main entry point for the Personal Web Desktop (PWD) application.
+ * initializes the desktop environment and mounts it to the DOM.
+ */
 import './styles/main.css'
 import './styles/pixel.css'
 
