@@ -2,17 +2,28 @@
 
 A single-page application (SPA) built with Vanilla JavaScript that simulates a functional desktop environment directly in the web browser. Users can open multiple windowed applications simultaneously, drag them around the workspace, resize them, and interact with them using both the mouse and full keyboard navigation.
 
-![Personal Web Desktop Screenshot](./screenshot.png)
+![Personal Web Desktop Screenshot](./screenshots/pwd.png)
 
 ## Included Applications
 
-1. **Memory Game:** A fully keyboard-accessible memory card game. Users can open and play multiple instances of the game simultaneously.
-2. **Chat Client:** A real-time chat application utilizing the WebSockets API. It connects to a central server, persists the user's chosen username via `localStorage`, and displays the live message history.
-3. **Calculator (Custom App):** A functional desktop calculator that safely evaluates complex mathematical expressions.
+1. **Memory Game:** A fully keyboard-accessible memory card game.
 
+![Memory App](./screenshots/memory.png)
+
+2. **Chat Client:** A real-time chat application utilizing the WebSockets API. It connects to a central server, persists the user's chosen username via `localStorage`, and displays the live message history.
+
+![Chat App](./screenshots/chat.png)
+
+3. **Calculator:** A functional desktop calculator that safely evaluates complex mathematical expressions.
+![Calculator App](./screenshots/calculator.png)
 ## How to Install and Run
+Follow these steps to get the development environment running locally.
+### Prerequisites
+- [Node.js](https://nodejs.org/) (Latest LTS recommended)
+- npm (comes with Node)
 
 **1. Clone and Install Dependencies**
+
 
 Clone the repo
 ```bash
@@ -48,38 +59,5 @@ To verify the production build works exactly as expected, run:
 
 ```bash
 npm run preview
-```
-
-## The Chat Application
-This is a short description of the chat application that uses the WebSockets API.
-
-### The Server
-The server address is:
-
-```wss://courselab.lnu.se/message-app/socket```
-
-You connect to the server via web sockets and send messages using the JSON format:
-
-```bash
-{
-  "type": "message",
-  "data" : "The message text is sent using the data property",
-  "username": "MyFancyUsername",
-  "channel": "my, not so secret, channel",
-  "key": "A api-key. Found when logged in on the course webpage"
-}
-```
-
-The properties ```type```, ```data```, ```username``` and ```key``` are mandatory when sending a message to the server. The properties ```type```, ```data``` and ```username``` will always be present when you receive a message from the server. Additionally, all properties sent from one user will be echoed to all receiving clients.
-
-### Heartbeat
-The web socket server will send a "heartbeat" message to keep the connection open. This message is sent every 40 seconds and has the following structure:
-
-```bash
-{
-  "type": "heartbeat",
-  "data" : "",
-  "username": "Server"
-}
 ```
 
