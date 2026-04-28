@@ -6,11 +6,11 @@ A single-page application (SPA) built with Vanilla JavaScript that simulates a f
 
 ## Included Applications
 
-1. **Memory Game:** A fully keyboard-accessible memory card game.
+1. **Memory Game:** A fully keyboard accessible memory card game.
 
 ![Memory App](./screenshots/memory.png)
 
-2. **Chat Client:** A real-time chat application utilizing the WebSockets API. It connects to a central server, persists the user's chosen username via `localStorage`, and displays the live message history.
+2. **Chat Client:** A chat application utilizing the WebSockets API. It connects to a central server, persists the user's chosen username via `localStorage`, and displays the live message history.
 
 ![Chat App](./screenshots/chat.png)
 
