@@ -61,3 +61,9 @@ To verify the production build works exactly as expected, run:
 npm run preview
 ```
 
+## Presentation Video
+
+[Watch the Presentation Video](https://drive.google.com/file/d/1l1pQ96rF7rDXU6GXsxE3_4R_muAc5dFh/view?usp=sharing)
+
+Please change the video quality to 720 when you open the link to watch the video
+
